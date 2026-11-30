@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Կամավորական կենտրոն ԱԿՏ — Հայաստան. ծրագրեր և նախաձեռնություններ">
     <title>Կամավորական կենտրոն «ԱԿՏ»</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<a href="#initiatives" class="skip-link">Անցնել բովանդակությանը</a>
 
 <header>
     <div class="header-container">
@@ -28,93 +31,30 @@
 <main>
     <section id="initiatives">
         <h2>Կամավորական ծրագրեր և նախաձեռնություններ</h2>
-        <div class="articles-grid">
 
-            <article class="program-card">
-                <span class="badge-new">Նոր ծրագիր</span>
-                <figure><img src="eco-program.jpg" alt="Ծառատնկում" width="400" height="180"></figure>
-                <div class="card-body">
-                    <span class="tag">Էկոլոգիա</span>
-                    <h3>Կանաչ Երևան 2025</h3>
-                    <p>Ծրագիրն ուղղված է Երևանի կանաչ ծածկույթի ավելացմանը։</p>
-                    <div class="card-meta-row">
-                        <span>📍 Երևան</span>
-                        <span class="program-hours">⏱️ 3 ժամ</span>
-                    </div>
-                    <div class="card-action"><a href="register.html" class="btn-join">Միանալ</a></div>
-                </div>
-            </article>
+        <div class="dom-controls">
+            <label for="dom-category-filter"><strong>Ոլորտ՝</strong></label>
+            <select id="dom-category-filter">
+                <option value="all">Բոլոր ոլորտները</option>
+                <option value="Էկոլոգիա">Էկոլոգիա</option>
+                <option value="Կրթություն">Կրթություն</option>
+                <option value="Սոցիալական">Սոցիալական</option>
+                <option value="Առողջություն">Առողջություն</option>
+                <option value="Մշակույթ">Մշակույթ</option>
+                <option value="Սպորտ">Սպորտ</option>
+            </select>
 
-            <article class="program-card">
-                <figure><img src="education-program.jpg" alt="Կրթություն" width="400" height="180"></figure>
-                <div class="card-body">
-                    <span class="tag">Կրթություն</span>
-                    <h3>Կրթական կամուրջ</h3>
-                    <p>Կամավոր ուսուցիչներ մեկնում են մարզեր դասավանդելու։</p>
-                    <div class="card-meta-row">
-                        <span>📍 Գորիս</span>
-                        <span class="program-hours">⏱️ 5 ժամ</span>
-                    </div>
-                    <div class="card-action"><a href="register.html" class="btn-join">Միանալ</a></div>
-                </div>
-            </article>
+            <button type="button" id="dom-highlight-first" class="btn-dom">Ընդգծել 1-ին քարտը</button>
+            <button type="button" id="dom-add-card" class="btn-dom">+ Ավելացնել քարտ</button>
+            <button type="button" id="dom-remove-last" class="btn-dom">− Հեռացնել վերջինը</button>
+            <button type="button" id="dom-reset" class="btn-reset">↺ Վերականգնել</button>
+        </div>
 
-            <article class="program-card">
-                <figure><img src="social-program.jpg" alt="Սոցիալական" width="400" height="180"></figure>
-                <div class="card-body">
-                    <span class="tag">Սոցիալական</span>
-                    <h3>Հոգատար ձեռք</h3>
-                    <p>Աջակցություն և հոգատարություն ավագ քաղաքացիներին։</p>
-                    <div class="card-meta-row">
-                        <span>📍 Երևան</span>
-                        <span class="program-hours">⏱️ 4 ժամ</span>
-                    </div>
-                    <div class="card-action"><a href="register.html" class="btn-join">Միանալ</a></div>
-                </div>
-            </article>
+        <div class="articles-grid" id="cards-grid"></div>
 
-            <article class="program-card">
-                <figure><img src="health-program.jpg" alt="Առողջություն" width="400" height="180"></figure>
-                <div class="card-body">
-                    <span class="tag">Առողջություն</span>
-                    <h3>Արյան կաթիլ</h3>
-                    <p>Արյան դոնորության կամավորական արշավներ։</p>
-                    <div class="card-meta-row">
-                        <span>📍 Երևան</span>
-                        <span class="program-hours">⏱️ 2 ժամ</span>
-                    </div>
-                    <div class="card-action"><a href="register.html" class="btn-join">Միանալ</a></div>
-                </div>
-            </article>
-
-            <article class="program-card">
-                <figure><img src="culture-program.jpg" alt="Մշակույթ" width="400" height="180"></figure>
-                <div class="card-body">
-                    <span class="tag">Մշակույթ</span>
-                    <h3>Ազգային ժառանգություն</h3>
-                    <p>Պատմամշակութային հուշարձանների պահպանման աշխատանքներ։</p>
-                    <div class="card-meta-row">
-                        <span>📍 Գառնի</span>
-                        <span class="program-hours">⏱️ 6 ժամ</span>
-                    </div>
-                    <div class="card-action"><a href="register.html" class="btn-join">Միանալ</a></div>
-                </div>
-            </article>
-
-            <article class="program-card">
-                <figure><img src="sport-program.jpg" alt="Սպորտ" width="400" height="180"></figure>
-                <div class="card-body">
-                    <span class="tag">Սպորտ</span>
-                    <h3>Առողջ ապրելակերպ</h3>
-                    <p>Մարզական բացօթյա խաղերի կազմակերպում երիտասարդների համար։</p>
-                    <div class="card-meta-row">
-                        <span>📍 Երևան</span>
-                        <span class="program-hours">⏱️ 4 ժամ</span>
-                    </div>
-                    <div class="card-action"><a href="register.html" class="btn-join">Միանալ</a></div>
-                </div>
-            </article>
-
+        <div class="dom-log-wrap">
+            <strong>DOM փորձերի մատյան՝</strong>
+            <ul id="dom-lab-log"></ul>
         </div>
     </section>
 
