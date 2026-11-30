@@ -86,7 +86,6 @@ textarea {
     box-shadow: 0 8px 25px rgba(20, 55, 75, 0.18);
 }
 
-
 .site-header {
     color: #ffffff;
 }
@@ -280,8 +279,6 @@ article[data-route]:hover {
     box-shadow: 0 5px 16px rgba(30, 70, 75, 0.06);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-
-/* nth-child example */
 
 #routes > ul > li:nth-child(3) {
     border: 2px solid var(--accent);
@@ -821,6 +818,8 @@ footer a:hover {
     color: var(--white);
 }
 
+/* ---------- Animations ---------- */
+
 @keyframes title-appear {
     from {
         opacity: 0;
@@ -847,7 +846,7 @@ footer a:hover {
     }
 }
 
-/* Default layout */
+/* ---------- Default layout ---------- */
 
 .tour-cards {
     grid-template-columns: 1fr;
@@ -857,12 +856,14 @@ footer a:hover {
     min-height: 0;
 }
 
-/* Hamburger navigation: tablets and smaller screens */
+/* ---------- Hamburger navigation ---------- */
 
 .menu-toggle,
 .menu-button {
     display: none;
 }
+
+/* ---------- Tablet and smaller screens ---------- */
 
 @media (max-width: 1023px) {
     .site-nav {
@@ -943,7 +944,7 @@ footer a:hover {
     }
 }
 
-/* Tablet: 768px and wider */
+/* ---------- Tablet: 768px and wider ---------- */
 
 @media (min-width: 768px) {
     .tour-cards {
@@ -951,7 +952,7 @@ footer a:hover {
     }
 }
 
-/* Desktop: 1024px and wider */
+/* ---------- Desktop: 1024px and wider ---------- */
 
 @media (min-width: 1024px) {
     .tour-cards {
@@ -959,7 +960,7 @@ footer a:hover {
     }
 }
 
-/* Smaller screens */
+/* ---------- Smaller screens ---------- */
 
 @media (max-width: 600px) {
     main {
@@ -996,7 +997,7 @@ footer a:hover {
     }
 }
 
-/* Accessibility: reduce animations when requested */
+/* ---------- Accessibility ---------- */
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -1007,4 +1008,41 @@ footer a:hover {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* =====================================================
+   DOM / DYNAMIC TOUR CARDS
+   ===================================================== */
+
+/* Ընտրված քարտի ընդգծում */
+
+.tour-card.is-selected {
+    border: 3px solid var(--secondary);
+    background: #f0faf8;
+    box-shadow: 0 12px 28px rgba(29, 120, 116, 0.22);
+    transform: translateY(-4px);
+}
+
+.tour-card.is-selected h3 {
+    color: var(--secondary);
+}
+
+/* Դատարկ ցուցակի հաղորդագրություն */
+
+.tour-cards .empty-message {
+    grid-column: 1 / -1;
+    padding: 24px;
+    border: 1px dashed var(--secondary);
+    border-radius: 12px;
+    background: #f4fbfa;
+    color: var(--primary);
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Քարտի ստեղնաշարային հասանելիություն */
+
+.tour-card:focus-within {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
 }

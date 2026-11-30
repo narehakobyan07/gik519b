@@ -123,97 +123,8 @@
             մեկօրյա և բազմօրյա ճանապարհորդություններ։
         </p>
 
-        <div class="tour-cards">
-
-            <article class="tour-card">
-                <span class="tour-badge">Հատուկ առաջարկ</span>
-                <img src="../images/garni.png" alt="Գառնիի հեթանոսական տաճար">
-                <h3>Գառնի և Գեղարդ</h3>
-                <p class="tour-description">
-                    Բացահայտեք Գառնիի հեթանոսական տաճարը և Գեղարդի վանական
-                    համալիրը։ Այս ճանապարհորդությունը համատեղում է Հայաստանի
-                    պատմությունը, մշակույթը և բնության գեղեցկությունը։
-                    Ուղևորության ընթացքում կարող եք տեսնել հնագույն
-                    ճարտարապետություն և ծանոթանալ հայկական ավանդույթներին։
-                </p>
-                <div class="tour-meta">
-                    <span class="tour-price">25,000 դրամ</span>
-                    <span class="tour-duration">1 օր</span>
-                </div>
-                <a class="tour-link" href="#booking">Ամրագրել</a>
-            </article>
-
-            <article class="tour-card">
-                <img src="../images/garni.png" alt="Սևանա լիճ">
-                <h3>Սևան</h3>
-                <p class="tour-description">
-                    Հանգստացեք Սևանա լճի ափին, այցելեք Սևանավանք և
-                    բացահայտեք Հայաստանի բնության գեղեցկությունը։
-                </p>
-                <div class="tour-meta">
-                    <span class="tour-price">20,000 դրամ</span>
-                    <span class="tour-duration">1 օր</span>
-                </div>
-                <a class="tour-link" href="#booking">Ամրագրել</a>
-            </article>
-
-            <article class="tour-card">
-                <img src="../images/tatev.png" alt="Տաթևի վանական համալիր">
-                <h3>Տաթև</h3>
-                <p class="tour-description">
-                    Այցելեք Տաթևի վանք, օգտվեք աշխարհի երկար ճոպանուղիներից
-                    մեկից և բացահայտեք Սյունիքի պատմամշակութային ժառանգությունը։
-                </p>
-                <div class="tour-meta">
-                    <span class="tour-price">45,000 դրամ</span>
-                    <span class="tour-duration">2 օր</span>
-                </div>
-                <a class="tour-link" href="#booking">Ամրագրել</a>
-            </article>
-
-            <article class="tour-card">
-                <img src="../images/garni.png" alt="Դիլիջանի բնություն">
-                <h3>Դիլիջան</h3>
-                <p class="tour-description">
-                    Բացահայտեք Դիլիջանի անտառները, հին քաղաքային փողոցները
-                    և Հաղարծինի վանական համալիրը։
-                </p>
-                <div class="tour-meta">
-                    <span class="tour-price">22,000 դրամ</span>
-                    <span class="tour-duration">1 օր</span>
-                </div>
-                <a class="tour-link" href="#booking">Ամրագրել</a>
-            </article>
-
-            <article class="tour-card">
-                <img src="../images/tatev.png" alt="Խոր Վիրապի վանք">
-                <h3>Խոր Վիրապ</h3>
-                <p class="tour-description">
-                    Այցելեք Խոր Վիրապի վանքը և վայելեք Արարատ լեռան
-                    գեղեցիկ տեսարանը։
-                </p>
-                <div class="tour-meta">
-                    <span class="tour-price">18,000 դրամ</span>
-                    <span class="tour-duration">1 օր</span>
-                </div>
-                <a class="tour-link" href="#booking">Ամրագրել</a>
-            </article>
-
-            <article class="tour-card">
-                <img src="../images/garni.png" alt="Ամբերդ ամրոց">
-                <h3>Ամբերդ</h3>
-                <p class="tour-description">
-                    Ճանաչեք միջնադարյան Ամբերդ ամրոցը և Հայաստանի
-                    պատմական ճարտարապետական ժառանգությունը։
-                </p>
-                <div class="tour-meta">
-                    <span class="tour-price">30,000 դրամ</span>
-                    <span class="tour-duration">2 օր</span>
-                </div>
-                <a class="tour-link" href="#booking">Ամրագրել</a>
-            </article>
-
-        </div>
+        <!-- Քարտերը ստեղծվում են JavaScript-ի renderCards(items) ֆունկցիայի միջոցով։ -->
+        <div class="tour-cards" aria-label="Զբոսաշրջային ուղևորությունների քարտեր" aria-live="polite"></div>
 
         <h3>Հանրաճանաչ ուղղություններ</h3>
         <ul>
@@ -547,6 +458,9 @@
             Այս բաժնի հաշվարկները կատարվում են JavaScript-ի միջոցով։
             Արդյունքները տեսնելու համար բացեք դիտարկիչի Console բաժինը։
         </p>
+        <button type="button" id="run-basics-demo">
+            Փորձարկել Լաբորատոր 10-ը
+        </button>
     </section>
 
 </main>
