@@ -1,0 +1,31 @@
+/* Ավելացրեք style.css-ի վերջում (եթե նման կանոններ արդեն չկան) */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+
+.card {
+  position: relative;            /* նշանի absolute դիրքավորման հիմք */
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #d0d0d0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: #fff;
+  cursor: pointer;
+}
+.card img { width: 100%; height: auto; border-radius: 8px; }
+.card .badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #e67e22;
+  color: #fff;
+  font-size: 0.8rem;
+}
+.card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: 0.85rem; color: #555; }
+.card-meta span { padding: 2px 8px; border-radius: 10px; background: #eef1f6; }
+.card-actions { margin-top: auto; padding-top: 12px; }   /* հավասարեցում դեպի ներքև */
+.card-link { display: inline-block; padding: 8px 14px; border-radius: 6px; background: #5b6abf; color: #fff; text-decoration: none; }
+.card.selected { outline: 3px solid #5b6abf; background: #f3f5ff; }
+.empty-message { padding: 20px; text-align: center; color: #777; }

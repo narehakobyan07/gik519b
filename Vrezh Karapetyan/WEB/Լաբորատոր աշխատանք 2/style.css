@@ -306,3 +306,9 @@ form textarea {
   .btn:hover,
   .btn:focus-visible { transform: none; }
 }
+.card { position: relative; display: flex; flex-direction: column; cursor: pointer; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: 0.85rem; color: #555; }
+.card-meta span { padding: 2px 8px; border-radius: 10px; background: #eef1f6; }
+.card-actions { margin-top: auto; padding-top: 12px; }
+.card.selected { outline: 3px solid #5b6abf; background: #f3f5ff; }
+.empty-message { padding: 20px; text-align: center; color: #777; }

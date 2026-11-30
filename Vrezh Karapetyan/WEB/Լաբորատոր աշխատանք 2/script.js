@@ -263,3 +263,153 @@ const demoBtn = document.getElementById("demoBtn");
 if (demoBtn) {
   demoBtn.addEventListener("click", demoBasics);
 }
+// =====================================================
+// DOM տարրեր և տվյալներից քարտերի կառուցում
+// (օգտագործում է վերևի items զանգվածը)
+// =====================================================
+
+// 1. Տարրերի որոնում և փոփոխում
+const cardsList = document.querySelector(".cards");          // քարտերի ծնող
+const pageTitle = document.querySelector("h1");              // վերնագիր
+const navLinks = document.querySelectorAll(".main-nav a");   // նավիգացիայի հղումներ
+
+function updatePage() {
+  if (pageTitle) {
+    pageTitle.textContent = "Երաժշտական դասեր";               // textContent-ի փոփոխում
+  }
+  navLinks.forEach(function (link) {
+    link.setAttribute("title", "Անցնել՝ " + link.textContent); // հատկանիշի փոփոխում
+  });
+  console.log("Նավիգացիայի հղումներ:", navLinks.length);
+}
+
+// 2. Մեկ քարտի կառուցում (մեկ օբյեկտ = մեկ քարտ)
+function createCard(item) {
+  const card = document.createElement("article");
+  card.classList.add("card", "lesson-card");
+  card.dataset.id = item.id;                                 // data-id = օբյեկտի id
+
+  if (item.isNew) {
+    const badge = document.createElement("span");
+    badge.classList.add("badge");
+    badge.textContent = "♪ Նոր դաս";                         // թեմատիկ նշան
+    card.append(badge);
+  }
+
+  const img = document.createElement("img");
+  img.src = item.image;
+  img.alt = item.alt;
+
+  const title = document.createElement("h3");
+  title.textContent = item.title;
+
+  const desc = document.createElement("p");
+  desc.classList.add("card-desc");
+  desc.textContent = item.description;
+
+  const meta = document.createElement("div");                // տվյալների շարք
+  meta.classList.add("card-meta");
+  [item.category, item.value + " րոպե"].forEach(function (text) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    meta.append(span);
+  });
+
+  const actions = document.createElement("div");
+  actions.classList.add("card-actions");
+  const link = document.createElement("a");
+  link.classList.add("card-link");
+  link.href = "register.html?lesson=" + item.id;             // գործող հղում
+  link.textContent = "Գրանցվել";
+  actions.append(link);
+
+  card.append(img, title, desc, meta, actions);
+  return card;
+}
+
+// 3. Ցուցադրում. նախ մաքրվում է հին ցուցակը
+function renderCards(list) {
+  cardsList.replaceChildren();
+
+  if (list.length === 0) {
+    const empty = document.createElement("p");
+    empty.classList.add("empty-message");
+    empty.textContent = "Դասեր չեն գտնվել։";
+    cardsList.append(empty);
+    return;
+  }
+
+  list.forEach(function (item) {
+    cardsList.append(createCard(item));
+  });
+}
+
+// 4. Ընտրված քարտի ընդգծում (classList add / remove / toggle)
+function selectCard(card) {
+  const wasSelected = card.classList.contains("selected");
+  cardsList.querySelectorAll(".card.selected").forEach(function (c) {
+    c.classList.remove("selected");                          // հին ընտրության հեռացում
+  });
+  if (!wasSelected) {
+    card.classList.add("selected");                          // նորը ընդգծել
+  }
+}
+
+cardsList.addEventListener("click", function (event) {       // մեկ լսող՝ բոլոր քարտերի համար
+  if (event.target.closest("a")) return;                     // հղումը աշխատում է սովորաբար
+  const card = event.target.closest(".card");
+  if (card) selectCard(card);
+});
+
+function toggleCardById(id) {                                // toggle-ի ցուցադրում
+  const card = cardsList.querySelector('.card[data-id="' + id + '"]');
+  if (card) card.classList.toggle("selected");
+}
+
+// 5. DOM-ի փորձեր
+function demoDom() {
+  const testItem = { id: 100, title: "Փորձնական քարտ", image: items[0].image,
+    alt: "Փորձնական քարտ", description: "Ժամանակավոր քարտ DOM-ի փորձերի համար։",
+    category: "Թեստ", value: 0, isNew: false };
+
+  const original = createCard(testItem);
+  original.id = "demo-card";
+  original.dataset.demo = "yes";
+  cardsList.append(original);                                // append
+  console.log("append-ից հետո քարտեր:", cardsList.children.length);
+
+  const clone = original.cloneNode(true);                    // cloneNode(true)
+  clone.removeAttribute("id");                               // HTML id-ն չի կրկնվում
+  clone.dataset.id = "101";
+  clone.querySelector("h3").textContent = "Կլոն";
+  original.replaceWith(clone);                               // replaceWith
+  console.log("replaceWith-ից հետո, demo-card կա՞:",
+              document.querySelector("#demo-card") !== null);
+
+  cardsList.querySelectorAll("[data-demo]").forEach(function (el) {
+    el.remove();                                             // remove
+  });
+  console.log("remove-ից հետո քարտեր:", cardsList.children.length);
+}
+
+// 6. Գործարկում և ստուգումներ
+function runDomTests() {
+  updatePage();
+  renderCards(items);
+  demoDom();
+  renderCards(items);                                        // վերականգնում
+  renderCards(items);                                        // կրկնակի կանչ
+  console.log("Կրկնակի ցուցադրումից հետո քարտեր:", cardsList.children.length,
+              "| items:", items.length);
+
+  renderCards([]);                                           // դատարկ զանգված
+  console.log("Դատարկ զանգվածի հաղորդագրություն:",
+              cardsList.querySelector(".empty-message").textContent);
+
+  renderCards(items);                                        // վերջնական վիճակ
+  console.log("Վերջնական քարտեր:", cardsList.children.length);
+}
+
+if (cardsList) {
+  runDomTests();
+}
