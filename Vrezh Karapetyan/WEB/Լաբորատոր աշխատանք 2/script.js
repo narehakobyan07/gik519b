@@ -80,75 +80,17 @@ if (threshold === null) {
     console.log("Շեմից մեծ արժեք չկա:");
   }
 }
+
 // =====================================================
 // Երաժշտական դպրոց «Մելոդիա»
 // Ֆունկցիաներ, օբյեկտներ, զանգվածներ և JSON
 // =====================================================
 
-// 1. Տվյալներ. երաժշտական դասեր (id-ները եզակի են)
+const CATALOG_URL = "data/items.json";
+
+// 1. Տվյալներ. երաժշտական դասեր (բեռնվում են data/items.json-ից)
 //    category՝ գործիք, value՝ տևողություն (րոպե)
-const items = [
-  {
-    id: 1,
-    title: "Դաշնամուրի դաս",
-    description: "Հիմնական հնչյուններ և պարզ մեղեդիներ սկսնակների համար։",
-    image: "images/piano.jpg",
-    alt: "Դաշնամուր",
-    category: "Դաշնամուր",
-    value: 45,
-    isNew: true
-  },
-  {
-    id: 2,
-    title: "Կիթառի դաս",
-    description: "Ակորդներ և ուղեկցություն երգին։",
-    image: "images/guitar.jpg",
-    alt: "Ակուստիկ կիթառ",
-    category: "Կիթառ",
-    value: 60,
-    isNew: false
-  },
-  {
-    id: 3,
-    title: "Ջութակի դաս",
-    description: "Աղեղի տեխնիկա և ինտոնացիա։",
-    image: "images/violin.jpg",
-    alt: "Ջութակ",
-    category: "Ջութակ",
-    value: 50,
-    isNew: false
-  },
-  {
-    id: 4,
-    title: "Դհոլի դաս",
-    description: "Ռիթմի զգացողություն և ավանդական հարվածներ։",
-    image: "images/dhol.jpg",
-    alt: "Դհոլ",
-    category: "Հարվածային",
-    value: 30,
-    isNew: true
-  },
-  {
-    id: 5,
-    title: "Դուդուկի դաս",
-    description: "Շնչառություն և ազգային մեղեդիների կատարում։",
-    image: "images/duduk.jpg",
-    alt: "Դուդուկ",
-    category: "Փողային",
-    value: 40,
-    isNew: false
-  },
-  {
-    id: 6,
-    title: "Վոկալի դաս",
-    description: "Ձայնի դրվածք, շնչառություն և արտահայտչականություն։",
-    image: "images/vocal.jpg",
-    alt: "Խոսափող",
-    category: "Վոկալ",
-    value: 45,
-    isNew: true
-  }
-];
+let items = [];
 
 // 2. Սովորական function հայտարարություն. value դաշտերի գումար
 function sumValues(list) {
@@ -156,7 +98,7 @@ function sumValues(list) {
   for (let i = 0; i < list.length; i++) {
     sum += list[i].value;
   }
-  return sum;               // դատարկ զանգվածի համար՝ 0
+  return sum; // դատարկ զանգվածի համար՝ 0
 }
 
 // 3. Սլաքային ֆունկցիա. միջին արժեք
@@ -191,7 +133,6 @@ function jsonDemo() {
   console.log("restored-ի տիպը:", typeof restored, "| Array.isArray:", Array.isArray(restored));
   console.log("JSON տողի սկիզբը:", jsonText.slice(0, 80) + "...");
 
-  // Համեմատում ենք դաշտերով (օբյեկտները տարբեր հղումներ են, ուստի === չի օգտագործվում)
   let same = restored.length === items.length;
   for (let i = 0; i < items.length && same; i++) {
     if (
@@ -206,7 +147,6 @@ function jsonDemo() {
   console.log("Վերականգնված տվյալները համընկնում են:", same);
   console.log("restored[0] === items[0]:", restored[0] === items[0], "(տարբեր օբյեկտներ)");
 }
-
 
 function demoBasics() {
   const input = prompt("Մուտքագրեք շեմը (րոպե):");
@@ -226,13 +166,16 @@ function demoBasics() {
   console.log(`Շեմից մեծ դասերի քանակ: ${above.length}`);
 }
 
-// ---------------- Փորձարկումներ (console) ----------------
 function runTests() {
+  if (items.length === 0) {
+    console.log("runTests(): items զանգվածը դեռ դատարկ է (բեռնվում է JSON-ից)");
+    return;
+  }
   console.log("=== Գումար և միջին ===");
-  console.log("Գումար:", sumValues(items));                 // 270
-  console.log("Միջին:", averageValue(items));               // 45
-  console.log("Դատարկ զանգված, գումար:", sumValues([]));    // 0
-  console.log("Դատարկ զանգված, միջին:", averageValue([]));  // 0
+  console.log("Գումար:", sumValues(items));
+  console.log("Միջին:", averageValue(items));
+  console.log("Դատարկ զանգված, գումար:", sumValues([]));
+  console.log("Դատարկ զանգված, միջին:", averageValue([]));
 
   console.log("=== map ===");
   console.log(getTitles(items));
@@ -240,12 +183,12 @@ function runTests() {
 
   console.log("=== filter (շեմ 40) ===");
   console.log(filterAbove(items, 40).map((i) => i.title));
-  console.log("Շեմ 100:", filterAbove(items, 100));         // []
+  console.log("Շեմ 100:", filterAbove(items, 100));
 
   console.log("=== find ===");
-  showLesson(3);      // գտնվում է
-  showLesson(99);     // չի գտնվում
-  console.log("findById([], 1):", findById([], 1));        // undefined
+  showLesson(3);
+  showLesson(99);
+  console.log("findById([], 1):", findById([], 1));
 
   console.log("=== JSON ===");
   jsonDemo();
@@ -253,40 +196,71 @@ function runTests() {
   console.log("items-ի երկարությունը (չի փոխվել):", items.length);
 }
 
-runTests();
-
-// Կոճակ ցուցադրման համար (եթե էջում կա id="demoBtn")
 const demoBtn = document.getElementById("demoBtn");
 if (demoBtn) {
   demoBtn.addEventListener("click", demoBasics);
 }
+
 // =====================================================
 // DOM տարրեր և տվյալներից քարտերի կառուցում
-// (օգտագործում է վերևի items զանգվածը)
 // =====================================================
 
-// 1. Տարրերի որոնում և փոփոխում
-const cardsList = document.querySelector(".cards");          // քարտերի ծնող
-const pageTitle = document.querySelector("h1");              // վերնագիր
-const navLinks = document.querySelectorAll(".main-nav a");   // նավիգացիայի հղումներ
+const cardsList = document.querySelector(".cards");
+const pageTitle = document.querySelector("h1");
+const navLinks = document.querySelectorAll(".main-nav a");
+const loadingEl = document.querySelector("#loading-status");
+const errorBoxEl = document.querySelector("#error-status");
+const errorMessageEl = document.querySelector("#error-message");
+const retryBtn = document.querySelector("#retry-btn");
+const emptyEl = document.querySelector("#empty-status");
+
+let selectedId = null;
+
+function setLoadingState(isLoading) {
+  if (loadingEl) {
+    loadingEl.hidden = !isLoading;
+  }
+}
+
+function clearErrorState() {
+  if (errorBoxEl) {
+    errorBoxEl.hidden = true;
+  }
+  if (errorMessageEl) {
+    errorMessageEl.textContent = "";
+  }
+}
+
+function showErrorState(message) {
+  if (errorMessageEl) {
+    errorMessageEl.textContent = message;
+  }
+  if (errorBoxEl) {
+    errorBoxEl.hidden = false;
+  }
+}
+
+function setEmptyState(isEmpty, message = "Դասեր չեն գտնվել։") {
+  if (!emptyEl) return;
+  emptyEl.textContent = message;
+  emptyEl.hidden = !isEmpty;
+}
 
 function updatePage() {
   if (pageTitle) {
-    pageTitle.textContent = "Երաժշտական դասեր";               // textContent-ի փոփոխում
+    pageTitle.textContent = "Երաժշտական դասեր";
   }
   navLinks.forEach(function (link) {
-    link.setAttribute("title", "Անցնել՝ " + link.textContent); // հատկանիշի փոփոխում
+    link.setAttribute("title", "Անցնել՝ " + link.textContent);
   });
   console.log("Նավիգացիայի հղումներ:", navLinks.length);
 }
 
-// 2. Մեկ քարտի կառուցում (մեկ օբյեկտ = մեկ քարտ)
 function createCard(item) {
   const card = document.createElement("article");
   card.classList.add("card", "lesson-card");
-  card.dataset.id = item.id;                                 // data-id = օբյեկտի id
+  card.dataset.id = item.id;
 
-  // Ընտրված քարտը մնում է ընդգծված զտելուց/որոնելուց հետո
   if (item.id === selectedId) {
     card.classList.add("selected");
   }
@@ -294,7 +268,7 @@ function createCard(item) {
   if (item.isNew) {
     const badge = document.createElement("span");
     badge.classList.add("badge");
-    badge.textContent = "♪ Նոր դաս";                         // թեմատիկ նշան
+    badge.textContent = "♪ Նոր դաս";
     card.append(badge);
   }
 
@@ -309,7 +283,7 @@ function createCard(item) {
   desc.classList.add("card-desc");
   desc.textContent = item.description;
 
-  const meta = document.createElement("div");                // տվյալների շարք
+  const meta = document.createElement("div");
   meta.classList.add("card-meta");
   [item.category, item.value + " րոպե"].forEach(function (text) {
     const span = document.createElement("span");
@@ -321,10 +295,9 @@ function createCard(item) {
   actions.classList.add("card-actions");
   const link = document.createElement("a");
   link.classList.add("card-link");
-  link.href = "register.html?lesson=" + item.id;             // գործող հղում
+  link.href = "register.html?lesson=" + item.id;
   link.textContent = "Գրանցվել";
 
-  // Ընտրելու կոճակ (type="button", data-action և data-id)
   const selectBtn = document.createElement("button");
   selectBtn.type = "button";
   selectBtn.classList.add("card-link", "card-select");
@@ -338,79 +311,89 @@ function createCard(item) {
   return card;
 }
 
-// 3. Ցուցադրում. նախ մաքրվում է հին ցուցակը
 function renderCards(list) {
+  if (!cardsList) return;
   cardsList.replaceChildren();
 
-  if (list.length === 0) {
-    const empty = document.createElement("p");
-    empty.classList.add("empty-message");
-    empty.textContent = "Դասեր չեն գտնվել։";
-    cardsList.append(empty);
+  if (!Array.isArray(list) || list.length === 0) {
+    setEmptyState(true, items.length === 0 ? "Կատալոգը դատարկ է։" : "Դասեր չեն գտնվել։");
     return;
   }
+
+  setEmptyState(false);
 
   list.forEach(function (item) {
     cardsList.append(createCard(item));
   });
 }
 
-// 4. Ընտրված քարտի ընդգծում (classList add / remove / toggle)
 function selectCard(card) {
   const wasSelected = card.classList.contains("selected");
   cardsList.querySelectorAll(".card.selected").forEach(function (c) {
-    c.classList.remove("selected");                          // հին ընտրության հեռացում
+    c.classList.remove("selected");
   });
   if (!wasSelected) {
-    card.classList.add("selected");                          // նորը ընդգծել
+    card.classList.add("selected");
   }
 }
 
-// Մեկ click մշակիչ ընդհանուր ծնողի վրա (event delegation)
-cardsList.addEventListener("click", function (event) {
-  const btn = event.target.closest('button[data-action="select"]');
-  if (!btn || !cardsList.contains(btn)) return;              // «Գրանցվել» հղումը չի շոշափվում
+if (cardsList) {
+  cardsList.addEventListener("click", function (event) {
+    const btn = event.target.closest('button[data-action="select"]');
+    if (!btn || !cardsList.contains(btn)) return;
 
-  const item = items.find(function (i) {
-    return i.id === Number(btn.dataset.id);
+    const item = items.find(function (i) {
+      return i.id === Number(btn.dataset.id);
+    });
+    if (!item) return;
+
+    const card = btn.closest(".card");
+    selectCard(card);
+    selectedId = card.classList.contains("selected") ? item.id : null;
+    if (selectedText) {
+      selectedText.textContent = selectedId === null
+        ? "Դաս դեռ ընտրված չէ։"
+        : "Ընտրված դաս՝ " + item.title;
+    }
   });
-  if (!item) return;
+}
 
-  const card = btn.closest(".card");
-  selectCard(card);
-  selectedId = card.classList.contains("selected") ? item.id : null;
-  selectedText.textContent = selectedId === null
-    ? "Դաս դեռ ընտրված չէ։"
-    : "Ընտրված դաս՝ " + item.title;
-});
-
-function toggleCardById(id) {                                // toggle-ի ցուցադրում
+function toggleCardById(id) {
+  if (!cardsList) return;
   const card = cardsList.querySelector('.card[data-id="' + id + '"]');
   if (card) card.classList.toggle("selected");
 }
 
-// 5. DOM-ի փորձեր
 function demoDom() {
-  const testItem = { id: 100, title: "Փորձնական քարտ", image: items[0].image,
-    alt: "Փորձնական քարտ", description: "Ժամանակավոր քարտ DOM-ի փորձերի համար։",
-    category: "Թեստ", value: 0, isNew: false };
+  if (!cardsList || items.length === 0) return;
+
+  const testItem = {
+    id: 100,
+    title: "Փորձնական քարտ",
+    image: items[0].image,
+    alt: "Փորձնական քարտ",
+    description: "Ժամանակավոր քարտ DOM-ի փորձերի համար։",
+    category: "Թեստ",
+    value: 0,
+    isNew: false
+  };
 
   const original = createCard(testItem);
   original.id = "demo-card";
   original.dataset.demo = "yes";
-  cardsList.append(original);                                // append
+  cardsList.append(original);
   console.log("append-ից հետո քարտեր:", cardsList.children.length);
 
-  const clone = original.cloneNode(true);                    // cloneNode(true)
-  clone.removeAttribute("id");                               // HTML id-ն չի կրկնվում
+  const clone = original.cloneNode(true);
+  clone.removeAttribute("id");
   clone.dataset.id = "101";
   clone.querySelector("h3").textContent = "Կլոն";
-  original.replaceWith(clone);                               // replaceWith
+  original.replaceWith(clone);
   console.log("replaceWith-ից հետո, demo-card կա՞:",
-              document.querySelector("#demo-card") !== null);
+    document.querySelector("#demo-card") !== null);
 
   cardsList.querySelectorAll("[data-demo]").forEach(function (el) {
-    el.remove();                                             // remove
+    el.remove();
   });
   console.log("remove-ից հետո քարտեր:", cardsList.children.length);
 }
@@ -422,52 +405,127 @@ function demoDom() {
 const searchInput = document.getElementById("search");
 const categorySelect = document.getElementById("category");
 const selectedText = document.getElementById("selected");
-let selectedId = null;
 
 function selectItems(list, query, category) {
-  const term = query.trim().toLowerCase();
+  const term = (query || "").trim().toLowerCase();
   return list.filter(function (item) {
     return item.title.toLowerCase().includes(term) &&
-           (!category || item.category === category);
+      (!category || item.category === category);
   });
 }
 
+function populateCategories(sourceItems) {
+  if (!categorySelect) return;
+  const previousValue = categorySelect.value;
+  categorySelect.replaceChildren();
+
+  const allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = "Բոլոր գործիքները";
+  categorySelect.append(allOption);
+
+  [...new Set(sourceItems.map(function (i) { return i.category; }))].forEach(function (cat) {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    categorySelect.append(opt);
+  });
+
+  if ([...categorySelect.options].some((o) => o.value === previousValue)) {
+    categorySelect.value = previousValue;
+  }
+}
+
 function updateList() {
-  renderCards(selectItems(items, searchInput.value, categorySelect.value));
+  const query = searchInput ? searchInput.value : "";
+  const category = categorySelect ? categorySelect.value : "";
+  renderCards(selectItems(items, query, category));
 }
 
-// Կատեգորիաների ցանկը լրացվում է items-ից
-[...new Set(items.map(function (i) { return i.category; }))].forEach(function (cat) {
-  const opt = document.createElement("option");
-  opt.value = cat;
-  opt.textContent = cat;
-  categorySelect.append(opt);
-});
-
-searchInput.addEventListener("input", updateList);
-categorySelect.addEventListener("change", updateList);
-
-// 6. Գործարկում և ստուգումներ
-function runDomTests() {
-  updatePage();
-  renderCards(items);
-  demoDom();
-  renderCards(items);                                        // վերականգնում
-  renderCards(items);                                        // կրկնակի կանչ
-  console.log("Կրկնակի ցուցադրումից հետո քարտեր:", cardsList.children.length,
-              "| items:", items.length);
-
-  renderCards([]);                                           // դատարկ զանգված
-  console.log("Դատարկ զանգվածի հաղորդագրություն:",
-              cardsList.querySelector(".empty-message").textContent);
-
-  renderCards(items);                                        // վերջնական վիճակ
-  console.log("Վերջնական քարտեր:", cardsList.children.length);
+if (searchInput) {
+  searchInput.addEventListener("input", updateList);
+}
+if (categorySelect) {
+  categorySelect.addEventListener("change", updateList);
 }
 
-if (cardsList) {
-  runDomTests();
+// =====================================================
+// Ասինխրոն բեռնում JSON ֆայլից (async loadItems)
+// =====================================================
+function isValidCatalogItem(item) {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    (typeof item.id === "number" || typeof item.id === "string") &&
+    typeof item.title === "string" &&
+    typeof item.description === "string" &&
+    typeof item.image === "string" &&
+    typeof item.alt === "string" &&
+    typeof item.category === "string" &&
+    typeof item.value === "number" &&
+    Number.isFinite(item.value) &&
+    typeof item.isNew === "boolean"
+  );
 }
+
+function getFriendlyLoadError(error) {
+  if (error instanceof SyntaxError) {
+    return "JSON տվյալները վնասված են կամ սխալ ձևաչափով։";
+  }
+  if (error && typeof error.message === "string" && error.message.startsWith("HTTP_")) {
+    const code = error.message.replace("HTTP_", "");
+    return `Սերվերը վերադարձրեց սխալ կարգավիճակ (HTTP ${code})։`;
+  }
+  if (error && error.message === "INVALID_SCHEMA") {
+    return "JSON զանգվածի կամ պարտադիր դաշտերի կառուցվածքը սխալ է։";
+  }
+  return "Չհաջողվեց բեռնել տվյալները։ Ստուգեք կապը կամ ֆայլի ուղին։";
+}
+
+async function loadItems(url = CATALOG_URL) {
+  clearErrorState();
+  setEmptyState(false);
+  setLoadingState(true);
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP_${response.status}`);
+    }
+
+    const data = await response.json();
+    if (!Array.isArray(data) || !data.every(isValidCatalogItem)) {
+      throw new Error("INVALID_SCHEMA");
+    }
+
+    items = data;
+    populateCategories(items);
+    updateList();
+    runTests();
+  } catch (error) {
+    items = [];
+    if (cardsList) {
+      cardsList.replaceChildren();
+    }
+    setEmptyState(false);
+    showErrorState(getFriendlyLoadError(error));
+  } finally {
+    setLoadingState(false);
+  }
+}
+
+if (retryBtn) {
+  retryBtn.addEventListener("click", function () {
+    loadItems(CATALOG_URL);
+  });
+}
+
+updatePage();
+loadItems(CATALOG_URL);
+
+// =====================================================
+// Իմ անելիքները (localStorage և sessionStorage)
+// =====================================================
 const STORAGE_KEY = "web-lab-9-tasks";
 const FILTER_STORAGE_KEY = "web-lab-9-tasks-filter";
 

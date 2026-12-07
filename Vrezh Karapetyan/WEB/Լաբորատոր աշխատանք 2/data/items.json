@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "title": "Դաշնամուր սկսնակների համար",
+    "description": "Հիմնական հնչյուններ և պարզ մեղեդիներ:",
+    "image": "images/piano.jpg",
+    "alt": "Դաշնամուրի դաս",
+    "category": "Դաշնամուր",
+    "value": 60,
+    "isNew": true
+  },
+  {
+    "id": 2,
+    "title": "Կիթառ",
+    "description": "Ակորդներ և ուղեկցություն երգին:",
+    "image": "images/guitar.jpg",
+    "alt": "Կիթառի դաս",
+    "category": "Կիթառ",
+    "value": 45,
+    "isNew": false
+  },
+  {
+    "id": 3,
+    "title": "Ջութակ",
+    "description": "Աղեղի տեխնիկա և ինտոնացիա:",
+    "image": "images/violin.jpg",
+    "alt": "Ջութակի դաս",
+    "category": "Ջութակ",
+    "value": 60,
+    "isNew": false
+  },
+  {
+    "id": 4,
+    "title": "Վոկալ",
+    "description": "Ձայնի դրվածք և շնչառություն:",
+    "image": "images/vocal.jpg",
+    "alt": "Վոկալի դաս",
+    "category": "Վոկալ",
+    "value": 50,
+    "isNew": false
+  },
+  {
+    "id": 5,
+    "title": "Ֆլեյտա",
+    "description": "Շնչառական տեխնիկա և պարզ մեղեդիներ:",
+    "image": "images/flute.jpg",
+    "alt": "Ֆլեյտայի դաս",
+    "category": "Ֆլեյտա",
+    "value": 45,
+    "isNew": false
+  },
+  {
+    "id": 6,
+    "title": "Թմբուկ",
+    "description": "Ռիթմ և չափի զգացողություն:",
+    "image": "images/drums.jpg",
+    "alt": "Թմբուկի դաս",
+    "category": "Թմբուկ",
+    "value": 55,
+    "isNew": false
+  }
+]

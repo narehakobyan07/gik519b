@@ -70,7 +70,34 @@
     </div>
     <p id="task-message" class="task-message" role="status" aria-live="polite"></p>
   </form>
+<section id="lessons" aria-labelledby="lessons-heading">
+  <h2 id="lessons-heading">Երաժշտական դասեր և ծրագրեր</h2>
 
+  <div class="catalog-controls">
+    <label for="search-input">Որոնում ըստ վերնագրի</label>
+    <input id="search-input" type="search" placeholder="Օրինակ՝ դաշնամուր կամ երաժշտական դասեր" />
+
+    <label for="category-select">Գործիք</label>
+    <select id="category-select">
+      <option value="">Բոլոր գործիքները</option>
+    </select>
+  </div>
+
+  <p id="loading-status" class="status-banner" role="status" aria-live="polite" hidden>
+    Տվյալները բեռնվում են...
+  </p>
+
+  <div id="error-status" class="error-banner" role="alert" hidden>
+    <p id="error-message"></p>
+    <button id="retry-btn" type="button">Նորից փորձել</button>
+  </div>
+
+  <p id="empty-status" class="empty-banner" role="status" aria-live="polite" hidden>
+    Այս պահին հասանելի դասեր չկան։
+  </p>
+
+  <div class="cards" data-catalog="melodia-lessons"></div>
+</section>
   <div class="task-filters" role="group" aria-label="Անելիքների զտիչ">
     <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
       Բոլորը
