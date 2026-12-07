@@ -468,3 +468,215 @@ function runDomTests() {
 if (cardsList) {
   runDomTests();
 }
+const STORAGE_KEY = "web-lab-9-tasks";
+const FILTER_STORAGE_KEY = "web-lab-9-tasks-filter";
+
+const taskForm = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const taskMessage = document.querySelector("#task-message");
+const taskList = document.querySelector("#task-list");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+let tasks = [];
+let activeFilter = "all";
+
+function showMessage(text, isInfo = false) {
+  if (!taskMessage) return;
+  taskMessage.textContent = text;
+  taskMessage.classList.toggle("is-info", isInfo);
+}
+
+function isValidTaskItem(item) {
+  return (
+    typeof item === "object" &&
+    item !== null &&
+    (typeof item.id === "number" || typeof item.id === "string") &&
+    typeof item.text === "string" &&
+    typeof item.completed === "boolean"
+  );
+}
+
+function loadTasks() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) {
+    showMessage("Պահպանված անելիքներ չեն գտնվել։ Սկսում ենք դատարկ ցուցակից։", true);
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.every(isValidTaskItem)) {
+      showMessage("Պահոցի տվյալները վնասված են։ Սկսում ենք դատարկ ցուցակից։", true);
+      return [];
+    }
+    showMessage("", false);
+    return parsed.map((item) => ({
+      id: item.id,
+      text: item.text,
+      completed: item.completed
+    }));
+  } catch (error) {
+    console.warn("JSON.parse սխալ localStorage-ից կարդալիս:", error);
+    showMessage("Պահոցի տվյալները վնասված են։ Սկսում ենք դատարկ ցուցակից։", true);
+    return [];
+  }
+}
+
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function loadFilter() {
+  const savedFilter = sessionStorage.getItem(FILTER_STORAGE_KEY);
+  return savedFilter === "completed" ? "completed" : "all";
+}
+
+function saveFilter(filterValue) {
+  activeFilter = filterValue === "completed" ? "completed" : "all";
+  sessionStorage.setItem(FILTER_STORAGE_KEY, activeFilter);
+  updateFilterButtons();
+}
+
+function updateFilterButtons() {
+  for (const btn of filterButtons) {
+    const isSelected = btn.dataset.filter === activeFilter;
+    btn.classList.toggle("is-active", isSelected);
+    btn.setAttribute("aria-pressed", String(isSelected));
+  }
+}
+
+function createTaskElement(task) {
+  const li = document.createElement("li");
+  li.className = "task-item";
+  li.dataset.id = String(task.id);
+
+  const label = document.createElement("label");
+  label.className = "task-toggle-label";
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "task-checkbox";
+  checkbox.checked = task.completed;
+  checkbox.setAttribute("aria-label", `Նշել «${task.text}» որպես ավարտված`);
+
+  const span = document.createElement("span");
+  span.className = "task-text";
+  if (task.completed) {
+    span.classList.add("is-completed");
+  }
+  span.textContent = task.text;
+
+  label.append(checkbox, span);
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "task-delete-btn";
+  deleteBtn.dataset.action = "delete";
+  deleteBtn.textContent = "Հեռացնել";
+  deleteBtn.setAttribute("aria-label", `Հեռացնել «${task.text}»`);
+
+  li.append(label, deleteBtn);
+  return li;
+}
+
+function renderTasks() {
+  if (!taskList) return;
+  taskList.replaceChildren();
+
+  const visibleTasks =
+    activeFilter === "completed"
+      ? tasks.filter((task) => task.completed)
+      : tasks;
+
+  if (visibleTasks.length === 0) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "task-empty";
+    emptyItem.textContent =
+      activeFilter === "completed"
+        ? "Ավարտված անելիքներ դեռ չկան։"
+        : "Անելիքների ցուցակը դատարկ է (օրինակ՝ «պարապել գործիքով»)։";
+    taskList.append(emptyItem);
+    return;
+  }
+
+  for (const task of visibleTasks) {
+    taskList.append(createTaskElement(task));
+  }
+}
+
+function addTask(rawText) {
+  const cleanedText = rawText.trim();
+  if (!cleanedText) {
+    showMessage("Մուտքագրեք անելիքի տեքստը (դատարկ տեքստ չի թույլատրվում)։", false);
+    taskInput?.focus();
+    return;
+  }
+
+  const newTask = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    text: cleanedText,
+    completed: false
+  };
+
+  tasks.push(newTask);
+  saveTasks();
+  showMessage("", false);
+  renderTasks();
+}
+
+function handleFormSubmit(event) {
+  event.preventDefault();
+  if (!taskInput) return;
+  addTask(taskInput.value);
+  taskInput.value = "";
+  taskInput.focus();
+}
+
+function handleListClick(event) {
+  if (!taskList || !taskList.contains(event.target)) return;
+
+  const itemEl = event.target.closest(".task-item");
+  if (!itemEl) return;
+
+  const taskId = itemEl.dataset.id;
+  const taskIndex = tasks.findIndex((t) => String(t.id) === taskId);
+  if (taskIndex === -1) return;
+
+  const deleteBtn = event.target.closest('[data-action="delete"]');
+  if (deleteBtn) {
+    tasks.splice(taskIndex, 1);
+    saveTasks();
+    renderTasks();
+    return;
+  }
+
+  const checkbox = event.target.closest(".task-checkbox");
+  if (checkbox) {
+    tasks[taskIndex].completed = checkbox.checked;
+    saveTasks();
+    renderTasks();
+  }
+}
+
+function handleFilterClick(event) {
+  const btn = event.target.closest(".filter-btn");
+  if (!btn) return;
+  saveFilter(btn.dataset.filter);
+  renderTasks();
+}
+
+function initTasksApp() {
+  activeFilter = loadFilter();
+  updateFilterButtons();
+  tasks = loadTasks();
+  renderTasks();
+
+  taskForm?.addEventListener("submit", handleFormSubmit);
+  taskList?.addEventListener("click", handleListClick);
+
+  for (const btn of filterButtons) {
+    btn.addEventListener("click", handleFilterClick);
+  }
+}
+
+initTasksApp();

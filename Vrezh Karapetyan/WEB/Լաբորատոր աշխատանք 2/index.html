@@ -53,7 +53,35 @@
       <p>Դասեր երեխաների և մեծահասակների համար՝ փորձառու դասավանդողների հետ:</p>
       <a class="btn" href="register.html">Գրանցվել դասի</a>
     </section>
+<section id="my-tasks" class="tasks-section" aria-labelledby="tasks-heading">
+  <h2 id="tasks-heading">Իմ անելիքները</h2>
 
+  <form id="task-form" class="task-form" novalidate>
+    <label for="task-input">Նոր պարապմունքի կամ անելիքի անվանում</label>
+    <div class="task-form-row">
+      <input
+        id="task-input"
+        name="taskText"
+        type="text"
+        placeholder="Օրինակ՝ պարապել գործիքով"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-add">Ավելացնել</button>
+    </div>
+    <p id="task-message" class="task-message" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="task-filters" role="group" aria-label="Անելիքների զտիչ">
+    <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+      Բոլորը
+    </button>
+    <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">
+      Ավարտվածը
+    </button>
+  </div>
+
+  <ul id="task-list" class="task-list"></ul>
+</section>
     <section id="sections">
       <h2>Երաժշտական բաժիններ</h2>
       <div class="card-grid">
