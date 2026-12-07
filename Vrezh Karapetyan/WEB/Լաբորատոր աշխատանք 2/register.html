@@ -21,17 +21,19 @@
   <main>
     <section id="register">
       <h2>Գրանցում երաժշտական դասի</h2>
-      <form class="reg-form" action="#" method="post">
+      <form class="reg-form" id="reg-form" action="#" method="post" novalidate>
         <fieldset>
           <legend>Անձնական տվյալներ</legend>
 
           <label for="fullname">Անուն, ազգանուն</label>
-          <input type="text" id="fullname" name="fullname" required minlength="3" maxlength="60"
-                 pattern="[A-Za-zԱ-Ֆա-և\s\-]{3,60}" placeholder="Օր.՝ Վրեժ Կարապետյան"
-                 title="Միայն տառեր, 3–60 նիշ">
+          <input type="text" id="fullname" name="fullname" required maxlength="60"
+                 placeholder="Օր.՝ Վրեժ Կարապետյան" aria-describedby="fullname-error">
+          <span id="fullname-error" class="error"></span>
 
           <label for="email">Էլ. փոստ</label>
-          <input type="email" id="email" name="email" required placeholder="name@example.com">
+          <input type="email" id="email" name="email" required
+                 placeholder="name@example.com" aria-describedby="email-error">
+          <span id="email-error" class="error"></span>
 
           <label for="phone">Հեռախոս</label>
           <input type="tel" id="phone" name="phone" required pattern="\+?[0-9\s\-]{8,15}"
@@ -43,6 +45,18 @@
 
         <fieldset>
           <legend>Երաժշտական դասի գրանցման ձև</legend>
+
+          <label for="lesson">Ընտրված դաս</label>
+          <select id="lesson" name="lesson" required aria-describedby="lesson-error">
+            <option value="">— Ընտրել դասը —</option>
+            <option value="1">Դաշնամուրի դաս</option>
+            <option value="2">Կիթառի դաս</option>
+            <option value="3">Ջութակի դաս</option>
+            <option value="4">Դհոլի դաս</option>
+            <option value="5">Դուդուկի դաս</option>
+            <option value="6">Վոկալի դաս</option>
+          </select>
+          <span id="lesson-error" class="error"></span>
 
           <label for="instrument">Գործիք կամ ուղղություն</label>
           <select id="instrument" name="instrument" required>
@@ -76,6 +90,7 @@
           <button type="submit" class="btn">Գրանցվել</button>
           <button type="reset" class="btn btn-secondary">Մաքրել</button>
         </div>
+        <p id="form-status" aria-live="polite"></p>
       </form>
     </section>
   </main>
@@ -83,5 +98,7 @@
   <footer class="site-footer">
     <p>&copy; 2025  Երաժշտական դպրոց</p>
   </footer>
+
+  <script src="form.js" defer></script>
 </body>
 </html>

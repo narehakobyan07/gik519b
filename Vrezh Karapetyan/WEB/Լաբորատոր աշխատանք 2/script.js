@@ -88,10 +88,7 @@ if (threshold === null) {
 // 1. Տվյալներ. երաժշտական դասեր (id-ները եզակի են)
 //    category՝ գործիք, value՝ տևողություն (րոպե)
 const items = [
-
-  
   {
-
     id: 1,
     title: "Դաշնամուրի դաս",
     description: "Հիմնական հնչյուններ և պարզ մեղեդիներ սկսնակների համար։",
@@ -289,6 +286,11 @@ function createCard(item) {
   card.classList.add("card", "lesson-card");
   card.dataset.id = item.id;                                 // data-id = օբյեկտի id
 
+  // Ընտրված քարտը մնում է ընդգծված զտելուց/որոնելուց հետո
+  if (item.id === selectedId) {
+    card.classList.add("selected");
+  }
+
   if (item.isNew) {
     const badge = document.createElement("span");
     badge.classList.add("badge");
@@ -321,7 +323,16 @@ function createCard(item) {
   link.classList.add("card-link");
   link.href = "register.html?lesson=" + item.id;             // գործող հղում
   link.textContent = "Գրանցվել";
-  actions.append(link);
+
+  // Ընտրելու կոճակ (type="button", data-action և data-id)
+  const selectBtn = document.createElement("button");
+  selectBtn.type = "button";
+  selectBtn.classList.add("card-link", "card-select");
+  selectBtn.dataset.action = "select";
+  selectBtn.dataset.id = item.id;
+  selectBtn.textContent = "Ընտրել";
+
+  actions.append(link, selectBtn);
 
   card.append(img, title, desc, meta, actions);
   return card;
@@ -355,10 +366,22 @@ function selectCard(card) {
   }
 }
 
-cardsList.addEventListener("click", function (event) {       // մեկ լսող՝ բոլոր քարտերի համար
-  if (event.target.closest("a")) return;                     // հղումը աշխատում է սովորաբար
-  const card = event.target.closest(".card");
-  if (card) selectCard(card);
+// Մեկ click մշակիչ ընդհանուր ծնողի վրա (event delegation)
+cardsList.addEventListener("click", function (event) {
+  const btn = event.target.closest('button[data-action="select"]');
+  if (!btn || !cardsList.contains(btn)) return;              // «Գրանցվել» հղումը չի շոշափվում
+
+  const item = items.find(function (i) {
+    return i.id === Number(btn.dataset.id);
+  });
+  if (!item) return;
+
+  const card = btn.closest(".card");
+  selectCard(card);
+  selectedId = card.classList.contains("selected") ? item.id : null;
+  selectedText.textContent = selectedId === null
+    ? "Դաս դեռ ընտրված չէ։"
+    : "Ընտրված դաս՝ " + item.title;
 });
 
 function toggleCardById(id) {                                // toggle-ի ցուցադրում
@@ -391,6 +414,38 @@ function demoDom() {
   });
   console.log("remove-ից հետո քարտեր:", cardsList.children.length);
 }
+
+// =====================================================
+// Որոնում (input) և զտում ըստ գործիքի (change)
+// Երկուսը միասին՝ միշտ սկզբնական items-ի վրա
+// =====================================================
+const searchInput = document.getElementById("search");
+const categorySelect = document.getElementById("category");
+const selectedText = document.getElementById("selected");
+let selectedId = null;
+
+function selectItems(list, query, category) {
+  const term = query.trim().toLowerCase();
+  return list.filter(function (item) {
+    return item.title.toLowerCase().includes(term) &&
+           (!category || item.category === category);
+  });
+}
+
+function updateList() {
+  renderCards(selectItems(items, searchInput.value, categorySelect.value));
+}
+
+// Կատեգորիաների ցանկը լրացվում է items-ից
+[...new Set(items.map(function (i) { return i.category; }))].forEach(function (cat) {
+  const opt = document.createElement("option");
+  opt.value = cat;
+  opt.textContent = cat;
+  categorySelect.append(opt);
+});
+
+searchInput.addEventListener("input", updateList);
+categorySelect.addEventListener("change", updateList);
 
 // 6. Գործարկում և ստուգումներ
 function runDomTests() {

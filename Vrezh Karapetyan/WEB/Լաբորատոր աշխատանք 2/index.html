@@ -10,8 +10,21 @@
 <body>
 <h1>Դասեր</h1>
 <nav class="main-nav"></nav>
-<section class="cards"></section>
-<script src="script.js" defer></script>
+
+<section id="catalog">
+  <div class="filters">
+    <label for="search">Որոնել ըստ վերնագրի</label>
+    <input type="search" id="search" placeholder="օր.՝ կիթառ">
+
+    <label for="category">Գործիք</label>
+    <select id="category">
+      <option value="">Բոլորը</option>
+    </select>
+  </div>
+
+  <p id="selected" aria-live="polite"></p>
+  <section class="cards"></section>
+</section>
 
   <header class="site-header">
     <h1>Երաժշտական դպրոց</h1>

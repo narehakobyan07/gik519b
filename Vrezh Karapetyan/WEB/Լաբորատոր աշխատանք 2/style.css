@@ -312,3 +312,31 @@ form textarea {
 .card-actions { margin-top: auto; padding-top: 12px; }
 .card.selected { outline: 3px solid #5b6abf; background: #f3f5ff; }
 .empty-message { padding: 20px; text-align: center; color: #777; }
+
+/* =====================================================================
+   Իրադարձություններ, որոնում/զտում և ձևի վավերացում
+   ===================================================================== */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.filters input,
+.filters select {
+  padding: .5rem;
+  border: 1px solid #889;
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* «Գրանցվել» հղումը և «Ընտրել» կոճակը՝ կողք կողքի */
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-select { border: 0; font: inherit; cursor: pointer; }
+
+/* Սխալի հաղորդագրություններ */
+.error { display: block; min-height: 1.2em; color: #b00020; font-size: .9rem; }
+.reg-form input[aria-invalid="true"],
+.reg-form select[aria-invalid="true"] { border: 2px solid #b00020; }
+#form-status { font-weight: 600; color: var(--color-main); }
