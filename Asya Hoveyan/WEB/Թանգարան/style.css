@@ -1,5 +1,5 @@
 /* ==================================================
-   1. CSS ՓՈՓՈԽԱԿԱՆՆԵՐ ԵՎ ՀԻՄՆԱԿԱՆ ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ (:root)
+1. CSS ՓՈՓՈԽԱԿԱՆՆԵՐ ԵՎ ՀԻՄՆԱԿԱՆ ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ (:root)
    ================================================== */
 :root {
     --main-color: #2c3e50;      /* Հիմնական մուգ կապույտ գույն */
@@ -10,7 +10,7 @@
 }
 
 /* ==================================================
-   2. ԸՆԴՀԱՆՈՒՐ ՈՃԵՐ ԵՎ TYPOGRAPHY (ՏԵՔՍՏԱՅԻՆ ԿԱՆՈՆՆԵՐ)
+2. ԸՆԴՀԱՆՈՒՐ ՈՃԵՐ ԵՎ TYPOGRAPHY (ՏԵՔՍՏԱՅԻՆ ԿԱՆՈՆՆԵՐ)
    ================================================== */
 *, *::before, *::after {
     margin: 0;
@@ -44,7 +44,7 @@ a:hover {
 }
 
 /* ==================================================
-   3. ՆԱՎԻԳԱՑԻԱ ԵՎ ԳԼԽԱՄԱՍ (HEADER & NAVBAR - Lab 7, 8, 9)
+3. ՆԱՎԻԳԱՑԻԱ ԵՎ ԳԼԽԱՄԱՍ (HEADER & NAVBAR - Lab 7, 8, 9)
    ================================================== */
 header {
     background-color: var(--main-color);
@@ -82,7 +82,7 @@ header nav ul li a.active {
 }
 
 /* ==================================================
-   4. ՀԵՐՈՍ ԲԱԺԻՆ ԵՎ ԳՐԱԴԻԵՆՏՆԵՐ (HERO SECTION)
+4. ՀԵՐՈՍ ԲԱԺԻՆ ԵՎ ԳՐԱԴԻԵՆՏՆԵՐ (HERO SECTION)
    ================================================== */
 .hero {
     background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), var(--main-color);
@@ -109,7 +109,7 @@ header nav ul li a.active {
 }
 
 /* ==================================================
-   5. ԿՈՃԱԿՆԵՐ (BUTTONS)
+5. ԿՈՃԱԿՆԵՐ (BUTTONS)
    ================================================== */
 .btn {
     display: inline-block;
@@ -148,7 +148,7 @@ header nav ul li a.active {
 }
 
 /* ==================================================
-   6. ԿՈՆՏԵՅՆԵՐՆԵՐ ԵՎ ԲԱԺԻՆՆԵՐ (CONTAINERS & SECTIONS)
+6. ԿՈՆՏԵՅՆԵՐՆԵՐ ԵՎ ԲԱԺԻՆՆԵՐ (CONTAINERS & SECTIONS)
    ================================================== */
 .container {
     max-width: 1100px;
@@ -179,21 +179,21 @@ header nav ul li a.active {
 }
 
 /* ==================================================
-   7. ՔԱՐՏԵՐԻ ԲԼՈԿԱՅԻՆ ՄՈԴԵԼ ԵՎ POSITION (CARDS & LAB 7/8/9)
+7. ՔԱՐՏԵՐԻ ԲԼՈԿԱՅԻՆ ՄՈԴԵԼ ԵՎ POSITION (CARDS & LAB 7/8/9/12)
    ================================================== */
 .card {
     background: white;
     padding: var(--space);
-    margin: 0; /* Հանված է նախկին margin: auto-ն, որ Grid-ը ճիշտ աշխատի */
+    margin: 0;
     border: 1px solid #ddd;
     border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     box-sizing: border-box;
     width: 100%;
     max-width: none;
-    position: relative; /* Lab 7 պահանջ՝ անկյունային նշանի (badge) համար */
+    position: relative;
     display: flex;
-    flex-direction: column; /* Lab 8 պահանջ՝ ներքին տարրերը սյան տեսքով դասավորելու համար */
+    flex-direction: column;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -207,6 +207,12 @@ header nav ul li a.active {
     border-color: var(--accent-color);
 }
 
+/* Lab 12: Ընտրված քարտի ընդգծում (classList.add("selected-card")) */
+.card.selected-card {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
 .card img {
     width: 100%;
     height: 160px;
@@ -214,7 +220,6 @@ header nav ul li a.active {
     border-radius: 8px;
 }
 
-/* Lab 7 պահանջ՝ Անկյունային նշան (Badge) քարտի վերին աջ անկյունում */
 .card-badge {
     position: absolute;
     top: 15px;
@@ -247,7 +252,6 @@ header nav ul li a.active {
     padding-right: 5px;
 }
 
-/* Lab 8 պահանջ՝ լրացուցիչ տվյալների շարք (օր.՝ սրահ և գին) */
 .card-meta {
     display: flex;
     justify-content: space-between;
@@ -259,14 +263,13 @@ header nav ul li a.active {
     color: #666;
 }
 
-/* Lab 8 պահանջ՝ գործողության բլոկը միշտ քարտի հատակին հավասարեցնելու համար */
 .card-actions {
-    margin-top: auto; 
+    margin-top: auto;
     padding-top: 15px;
 }
 
 /* ==================================================
-   8. ԱՂՅՈՒՍԱԿՆԵՐԻ ՈՃԱՎՈՐՈՒՄ (TABLES)
+8. ԱՂՅՈՒՍԱԿՆԵՐԻ ՈՃԱՎՈՐՈՒՄ (TABLES)
    ================================================== */
 table {
     width: 100%;
@@ -290,7 +293,7 @@ tr:nth-child(even) {
 }
 
 /* ==================================================
-   9. ՁԵՎԵՐԻ ԵՎ ԴԱՇՏԵՐԻ ՈՃԱՎՈՐՈՒՄ (FORMS & FIELDS)
+9. ՁԵՎԵՐԻ ԵՎ ԴԱՇՏԵՐԻ ՈՃԱՎՈՐՈՒՄ (FORMS & FIELDS)
    ================================================== */
 form {
     background: white;
@@ -337,7 +340,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ==================================================
-   10. ԿԵՂԾ ՏԱՐՐԵՐ ԵՎ ԶԱՐԴԱՐԱՆՔՆԵՐ (PSEUDO-ELEMENTಸ್‌)
+10. ԿԵՂԾ ՏԱՐՐԵՐ ԵՎ ԶԱՐԴԱՐԱՆՔՆԵՐ (PSEUDO-ELEMENTS)
    ================================================== */
 .section-title::before {
     content: "🏛️ ";
@@ -363,7 +366,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ==================================================
-   11. ԱՆԻՄԱՑԻԱՆԵՐ (@KEYFRAMES - Lab 9)
+11. ԱՆԻՄԱՑԻԱՆԵՐ (@KEYFRAMES - Lab 9)
    ================================================== */
 @keyframes pulse-badge {
     0% { transform: scale(1); opacity: 1; }
@@ -372,7 +375,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ==================================================
-   12. MEDIA QUERIES (RESPONSIVE DESIGN - Lab 9)
+12. MEDIA QUERIES (RESPONSIVE DESIGN - Lab 9)
    ================================================== */
 
 /* Պլանշետներ և միջին էկրաններ (min-width: 768px) -> 2 սյունակ */
@@ -399,7 +402,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ==================================================
-   13. ՍՏՈՐՈՏ (FOOTER)
+13. ՍՏՈՐՈՏ (FOOTER)
    ================================================== */
 footer {
     background-color: var(--main-color);
