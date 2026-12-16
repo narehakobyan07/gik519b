@@ -1,10 +1,14 @@
-// 1. Կայքի անունը և տարբերակի համարը
+// =========================================================================
+// ԿԱՅՔ՝ «ԹԱՆԳԱՐԱՆ» | ՏԱՐԲԵՐԱԿ՝ №6
+// Ամբողջական script.js (Լաբորատոր աշխատանքներ 10–16)
+// =========================================================================
+
 const siteName = "Թանգարան";
 const variantNumber = 6;
 
 console.log(`Կայք՝ ${siteName} | Տարբերակ՝ №${variantNumber}`);
 
-// 2. Ցուցադրությունների կատալոգի ելակետային զանգվածը (կթարմացվի data/items.json-ից)
+// 1. Ցուցադրությունների կատալոգի ելակետային զանգվածը (կթարմացվի data/items.json-ից)
 let items = [
     {
         id: 101,
@@ -68,12 +72,11 @@ let items = [
     }
 ];
 
-// 3. Լաբորատոր 11-ի ֆունկցիաները (sumValues, averageValue, map, filter, find, JSON)
+// 2. Լաբորատոր 11 — Հաշվարկային ֆունկցիաներ, map, filter, find և JSON
 function sumValues(list) {
     if (!Array.isArray(list) || list.length === 0) {
         return 0;
     }
-
     let total = 0;
     for (const item of list) {
         total += item.value;
@@ -90,46 +93,21 @@ const averageValue = (list) => {
 
 console.log("Տևողությունների գումարը (րոպե):", sumValues(items));
 console.log("Միջին տևողությունը (րոպե):", averageValue(items));
-console.log("Դատարկ զանգվածի գումարն ու միջինը:", sumValues([]), averageValue([]));
 
 const titles = items.map((item) => item.title);
-const durationThreshold = 50;
-const longExhibitions = items.filter((item) => item.value > durationThreshold);
-
-console.log("Բոլոր ցուցադրությունների վերնագրերը (map):", titles);
-console.log(`Տևողությամբ ${durationThreshold} րոպեից մեծ ցուցադրությունները (filter):`, longExhibitions);
-
+const longExhibitions = items.filter((item) => item.value > 50);
 const foundItem = items.find((item) => item.id === 103);
 const missingItem = items.find((item) => item.id === 999);
 
-console.log("Գտնված օբյեկտը (id = 103):", foundItem);
-if (foundItem) {
-    console.log(`Վերնագիր՝ ${foundItem.title}, Տեսակ՝ ${foundItem.category}, Տևողություն՝ ${foundItem.value} րոպե`);
-}
-
-console.log("Չգտնված օբյեկտը (id = 999):", missingItem);
-if (!missingItem) {
-    console.log("id = 999 ցուցադրությունը չի գտնվել (undefined)։");
-}
+console.log("Վերնագրեր (map):", titles);
+console.log("50 րոպեից երկար ցուցադրություններ (filter):", longExhibitions);
+console.log("Գտնված օբյեկտ (id=103):", foundItem, "| Չգտնված (id=999):", missingItem);
 
 const jsonString = JSON.stringify(items);
 const parsedItems = JSON.parse(jsonString);
+console.log("JSON փոխակերպումը ստուգված է․ տարրերի քանակը՝", parsedItems.length);
 
-console.log("JSON տող:", jsonString, "| Տիպը:", typeof jsonString);
-console.log("Վերականգնված զանգված:", parsedItems, "| Արդյո՞ք զանգված է:", Array.isArray(parsedItems));
-
-if (parsedItems.length > 0) {
-    const sample = parsedItems[0];
-    console.log("Առաջին տարրի դաշտերի արժեքներն ու տիպերը վերականգնելուց հետո:", {
-        id: `${sample.id} (${typeof sample.id})`,
-        title: `${sample.title} (${typeof sample.title})`,
-        category: `${sample.category} (${typeof sample.category})`,
-        value: `${sample.value} (${typeof sample.value})`,
-        isNew: `${sample.isNew} (${typeof sample.isNew})`
-    });
-}
-
-// 4. Լաբորատոր 12 — DOM տարրերի որոնում և վերնագրի/հղման թարմացում
+// 3. Լաբորատոր 12 — DOM տարրերի որոնում և վերնագրի/հղման թարմացում
 const pageHeading = document.querySelector(".page-content h1") || document.querySelector("h1");
 const cardsContainer = document.querySelector(".cards") || document.querySelector(".grid");
 const navLinks = document.querySelectorAll("header nav a");
@@ -141,7 +119,6 @@ if (pageHeading) {
 
 if (navLinks.length > 0) {
     navLinks[0].setAttribute("data-nav-item", "primary");
-    console.log(`Նավիգացիայի հղումների քանակը՝ ${navLinks.length}`);
 }
 
 let selectedExhibitId = null;
@@ -152,7 +129,7 @@ let statusBoxEl = null;
 let statusMessageEl = null;
 let retryButtonEl = null;
 
-// 5. Մեկ ցուցադրության քարտի կառուցում (createElement + textContent)
+// Մեկ ցուցադրության քարտի կառուցում (createElement + textContent)
 function createExhibitCard(item) {
     const article = document.createElement("article");
     article.className = "card";
@@ -202,6 +179,7 @@ function createExhibitCard(item) {
     actionsEl.style.flexWrap = "wrap";
     actionsEl.style.alignItems = "center";
 
+    // Լաբորատոր 13 — type="button" ընտրելու կոճակ data-action և data-id հատկանիշներով
     const selectBtn = document.createElement("button");
     selectBtn.type = "button";
     selectBtn.className = "btn";
@@ -221,10 +199,9 @@ function createExhibitCard(item) {
     return article;
 }
 
-// 6. Քարտերի ցուցադրում (մաքրում է ծնողը, կանխում կրկնօրինակները)
+// Քարտերի ցուցադրում (մաքրում է ծնողը, կանխում կրկնօրինակները)
 function renderCards(list) {
     if (!cardsContainer) {
-        console.warn("Քարտերի ծնող տարրը (.cards կամ .grid) չի գտնվել այս էջում։");
         return;
     }
 
@@ -235,7 +212,6 @@ function renderCards(list) {
         emptyMsg.className = "empty-message";
         emptyMsg.textContent = "Ցուցադրություններ չեն գտնվել։";
         cardsContainer.append(emptyMsg);
-        console.log("Դատարկ զանգված․ ցուցադրվել է համապատասխան հաղորդագրությունը։");
         return;
     }
 
@@ -243,12 +219,9 @@ function renderCards(list) {
         const card = createExhibitCard(item);
         cardsContainer.append(card);
     }
-
-    const renderedTitles = cardsContainer.querySelectorAll(".card h3");
-    console.log(`Ցուցադրված քարտերի քանակը՝ ${renderedTitles.length} (զանգվածի երկարությունը՝ ${list.length})`);
 }
 
-// 7. Լաբորատոր 13 — Համակցված որոնում և զտում
+// 4. Լաբորատոր 13 — Համակցված որոնում (input) և զտում (change)
 function selectItems(sourceItems, query, category) {
     const term = (query || "").trim().toLowerCase();
     return sourceItems.filter((item) => {
@@ -367,6 +340,7 @@ function setupFilterControls() {
     categoryGroup.append(categoryLabel, categorySelect);
     controlsWrapper.append(searchGroup, categoryGroup);
 
+    // Լաբորատոր 15 — Բեռնման, դատարկի, սխալի և հաջողության վիճակների բլոկ
     statusBoxEl = document.createElement("div");
     statusBoxEl.id = "catalog-status-box";
     statusBoxEl.setAttribute("role", "status");
@@ -416,6 +390,7 @@ function setupFilterControls() {
     categorySelect.addEventListener("change", applySearchAndFilter);
 }
 
+// 5. Լաբորատոր 15 — Fetch և ասինխրոն տվյալների բեռնում JSON-ից
 function setCatalogState(stateType, message) {
     if (!statusBoxEl || !statusMessageEl || !retryButtonEl) {
         return;
@@ -464,20 +439,18 @@ function isValidCatalogItem(obj) {
     );
 }
 
-// 8. Լաբորատոր 15 — async loadItems() և ասինխրոն բեռնում JSON-ից
 const CATALOG_URL = "data/items.json";
 
 async function loadItems(url = CATALOG_URL) {
     const response = await fetch(url);
     if (!response.ok) {
-        throw new Error(`HTTP սխալ՝ ${response.status} (${response.statusText || "հարցումը ձախողվեց"})`);
+        throw new Error(`HTTP սխալ՝ ${response.status}`);
     }
     const data = await response.json();
     if (!Array.isArray(data)) {
         throw new Error("JSON տվյալները զանգվածի տեսքով չեն։");
     }
-    const allItemsValid = data.every(isValidCatalogItem);
-    if (!allItemsValid) {
+    if (!data.every(isValidCatalogItem)) {
         throw new Error("JSON օբյեկտների պարտադիր դաշտերը թերի են կամ սխալ տիպի։");
     }
     return data;
@@ -513,11 +486,11 @@ async function fetchAndRenderCatalog(url = CATALOG_URL) {
             cardsContainer.replaceChildren();
         }
     } finally {
-        console.log("loadItems հարցման փորձն ավարտվեց (finally)։");
+        console.log("loadItems հարցման փորձն ավարտվեց։");
     }
 }
 
-// 9. Քարտերի ծնողի մեկ click մշակիչ (event delegation + closest + contains)
+// 6. Լաբորատոր 13 — Քարտերի ծնողի մեկ click մշակիչ (closest + contains)
 function updateSelectedVisualState(id) {
     selectedExhibitId = String(id);
     if (!cardsContainer) {
@@ -554,24 +527,20 @@ if (cardsContainer) {
         if (!cardsContainer.contains(event.target)) {
             return;
         }
-
         const selectButton = event.target.closest('button[data-action="select"]');
         if (!selectButton || !cardsContainer.contains(selectButton)) {
             return;
         }
-
         const id = selectButton.dataset.id;
         const selectedItem = items.find((item) => String(item.id) === String(id));
         if (!selectedItem) {
             return;
         }
-
         updateSelectedVisualState(selectedItem.id);
-        console.log("Ընտրված ցուցադրության վերնագիրը՝", selectedItem.title, "| id:", selectedItem.id);
     });
 }
 
-// 10. Լաբորատոր 13 — Ձևի վավերացում
+// 7. Լաբորատոր 13 — Ձևի վավերացում (aria-describedby, aria-invalid, focus, preventDefault)
 function setupFormValidation() {
     const form = document.querySelector("form:not(#museum-task-form)");
     if (!form) {
@@ -696,7 +665,7 @@ function setupFormValidation() {
     });
 }
 
-// 11. Լաբորատոր 14 — «Իմ անելիքները», localStorage և sessionStorage
+// 8. Լաբորատոր 14 — «Իմ անելիքները», localStorage (web-lab-6-tasks) և sessionStorage
 const TASKS_STORAGE_KEY = "web-lab-6-tasks";
 const FILTER_STORAGE_KEY = "web-lab-6-tasks-filter";
 
@@ -717,7 +686,6 @@ function loadTasksFromStorage() {
     try {
         raw = localStorage.getItem(TASKS_STORAGE_KEY);
     } catch (err) {
-        console.warn("Չհաջողվեց կարդալ localStorage-ը․", err);
         return { tasks: [], statusMessage: "Բրաուզերի պահոցը հասանելի չէ։ Սկսում ենք դատարկ ցուցակից։" };
     }
 
@@ -727,18 +695,11 @@ function loadTasksFromStorage() {
 
     try {
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) {
-            return { tasks: [], statusMessage: "Պահոցի տվյալները վնասված են (զանգված չէ)։ Սկսում ենք դատարկ ցուցակից։" };
+        if (!Array.isArray(parsed) || !parsed.every(isValidTaskObject)) {
+            return { tasks: [], statusMessage: "Պահոցի տվյալները վնասված են։ Սկսում ենք դատարկ ցուցակից։" };
         }
-
-        const allValid = parsed.every(isValidTaskObject);
-        if (!allValid) {
-            return { tasks: [], statusMessage: "Պահոցի տվյալների դաշտերն անվավեր են։ Սկսում ենք դատարկ ցուցակից։" };
-        }
-
         return { tasks: parsed, statusMessage: "" };
     } catch (parseError) {
-        console.warn("JSON.parse սխալ localStorage-ից կարդալիս․", parseError);
         return { tasks: [], statusMessage: "Պահոցի JSON տվյալները վնասված են։ Սկսում ենք դատարկ ցուցակից։" };
     }
 }
@@ -998,7 +959,6 @@ function setupTasksSection() {
         if (!checkbox || !taskListEl.contains(checkbox)) {
             return;
         }
-
         const taskId = checkbox.dataset.id;
         tasks = tasks.map((task) =>
             String(task.id) === String(taskId)
@@ -1016,7 +976,6 @@ function setupTasksSection() {
         if (!deleteBtn || !taskListEl.contains(deleteBtn)) {
             return;
         }
-
         const taskId = deleteBtn.dataset.id;
         tasks = tasks.filter((task) => String(task.id) !== String(taskId));
         saveTasksToStorage(tasks);
@@ -1028,18 +987,15 @@ function setupTasksSection() {
     renderTasks();
 }
 
-// 12. Սկզբնական գործարկում
+// 9. Սկզբնական գործարկում
 setupFilterControls();
 setupFormValidation();
 setupTasksSection();
 fetchAndRenderCatalog();
 
-// Կանչելի օժանդակ ֆունկցիաներ՝ ըստ անհրաժեշտության Console-ից փորձարկելու համար
+// Օժանդակ դեմո ֆունկցիաներ՝ Console-ից կանչելու համար
 function demoDom() {
-    if (!cardsContainer) {
-        return;
-    }
-
+    if (!cardsContainer) return;
     const sampleCard = createExhibitCard({
         id: 901,
         title: "Փորձնական ցուցադրություն",
@@ -1050,32 +1006,11 @@ function demoDom() {
         value: 25,
         isNew: true
     });
-    sampleCard.removeAttribute("id");
     cardsContainer.append(sampleCard);
-
     const clonedCard = sampleCard.cloneNode(true);
-    clonedCard.removeAttribute("id");
     clonedCard.dataset.id = "902";
-    const clonedTitle = clonedCard.querySelector("h3");
-    if (clonedTitle) {
-        clonedTitle.textContent = "Կլոնավորված ցուցադրություն";
-    }
     cardsContainer.append(clonedCard);
-
-    const replacementCard = createExhibitCard({
-        id: 903,
-        title: "Փոխարինված ցուցադրություն",
-        description: "Այս քարտը փոխարինել է նախնական փորձնական քարտին։",
-        image: "images/exhibit-2.jpg",
-        alt: "Փոխարինված ցուցադրության նկար",
-        category: "Թարմացված",
-        value: 40,
-        isNew: false
-    });
-    replacementCard.removeAttribute("id");
-    sampleCard.replaceWith(replacementCard);
-
-    replacementCard.remove();
+    sampleCard.remove();
     clonedCard.remove();
     renderCards(items);
 }
@@ -1083,63 +1018,17 @@ function demoDom() {
 function demoBasics() {
     const durationsMinutes = items.map((item) => item.value);
     const rawInput = prompt("Մուտքագրեք տևողության շեմը (րոպեներով, 0 կամ դրական թիվ):");
-
-    if (rawInput === null) {
-        console.log("Մուտքագրումը չեղարկվեց (Cancel)։ Հաշվարկը չի կատարվել։");
-        return;
-    }
-
-    if (rawInput.trim() === "") {
-        console.log("Սխալ մուտք․ դատարկ տող կամ միայն բացատներ։ Հաշվարկը չի կատարվել։");
-        return;
-    }
-
+    if (rawInput === null || rawInput.trim() === "") return;
     const threshold = Number(rawInput);
-    if (!Number.isFinite(threshold) || threshold < 0) {
-        console.log("Սխալ մուտք․ մուտքագրեք վավեր ոչ բացասական թիվ։ Հաշվարկը չի կատարվել։");
-        return;
+    if (!Number.isFinite(threshold) || threshold < 0) return;
+
+    let total = 0;
+    let maxVal = durationsMinutes[0];
+    let count = 0;
+    for (const d of durationsMinutes) {
+        total += d;
+        if (d > maxVal) maxVal = d;
+        if (d > threshold) count++;
     }
-
-    const firstDuration = durationsMinutes[0];
-    if (firstDuration > threshold) {
-        console.log(`Առաջին քարտի տևողությունը (${firstDuration} րոպե) մեծ է շեմից (${threshold} րոպե)։`);
-    } else if (firstDuration < threshold) {
-        console.log(`Առաջին քարտի տևողությունը (${firstDuration} րոպե) փոքր է շեմից (${threshold} րոպե)։`);
-    } else {
-        console.log(`Առաջին քարտի տևողությունը (${firstDuration} րոպե) հավասար է շեմին (${threshold} րոպե)։`);
-    }
-
-    let totalMinutes = 0;
-    let maxDuration = durationsMinutes[0];
-    let aboveThresholdCount = 0;
-
-    for (const duration of durationsMinutes) {
-        totalMinutes += duration;
-        if (duration > maxDuration) {
-            maxDuration = duration;
-        }
-        if (duration > threshold) {
-            aboveThresholdCount++;
-        }
-    }
-
-    console.log(`Ընդհանուր տևողությունը՝ ${totalMinutes} րոպե`);
-    console.log(`Առավելագույն տևողությունը՝ ${maxDuration} րոպե`);
-    console.log(`Շեմից (${threshold} րոպե) մեծ քարտերի քանակը՝ ${aboveThresholdCount}`);
-
-    let allEqual = true;
-    for (let i = 0; i < durationsMinutes.length; i++) {
-        console.log(`Քարտ #${i + 1}՝ ${durationsMinutes[i]} րոպե`);
-        if (durationsMinutes[i] !== firstDuration) {
-            allEqual = false;
-        }
-    }
-
-    if (allEqual) {
-        console.log("Հատուկ դեպք․ բոլոր քարտերի տևողությունները հավասար են։");
-    }
-
-    if (aboveThresholdCount === 0) {
-        console.log(`Հատուգ դեպք․ ${threshold} րոպե շեմից մեծ տևողությամբ ոչ մի քարտ չկա։`);
-    }
+    console.log({ total, maxVal, aboveThreshold: count });
 }
