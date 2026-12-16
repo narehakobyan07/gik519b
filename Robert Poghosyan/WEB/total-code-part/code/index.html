@@ -124,7 +124,40 @@
         </p>
 
         <!-- Քարտերը ստեղծվում են JavaScript-ի renderCards(items) ֆունկցիայի միջոցով։ -->
-        <div class="tour-cards" aria-label="Զբոսաշրջային ուղևորությունների քարտեր" aria-live="polite"></div>
+        <!-- Լաբորատոր 13․ որոնման և ուղղության զտման դաշտեր -->
+        <div class="tour-filters">
+
+            <div class="filter-group">
+                <label for="tour-search">Որոնել ուղևորություն</label>
+                <input
+                        type="search"
+                        id="tour-search"
+                        placeholder="Գրեք ուղևորության անունը..."
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="tour-category">Ընտրել ուղղությունը</label>
+                <select id="tour-category">
+                    <option value="">Բոլոր ուղղությունները</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Ընտրված ուղևորության անվանումը -->
+        <p id="selected-tour-message" aria-live="polite">
+            Ընտրված ուղևորություն չկա։
+        </p>
+
+        <!-- Բեռնման, սխալի և դատարկ արդյունքի հաղորդագրություններ -->
+        <p id="catalog-status" role="status" aria-live="polite"></p>
+
+        <div
+                class="tour-cards"
+                aria-label="Զբոսաշրջային ուղևորությունների քարտեր"
+                aria-live="polite">
+        </div>
 
         <h3>Հանրաճանաչ ուղղություններ</h3>
         <ul>
@@ -340,38 +373,36 @@
             ամրագրման հարցում ուղարկելու համար։
         </p>
 
-        <form action="#" method="post">
+        <!-- Լաբորատոր 13․ ամրագրման ձևի վավերացում -->
+        <form id="booking-form" novalidate>
+
             <fieldset>
                 <legend>Անձնական տվյալներ</legend>
 
                 <p>
                     <label for="first-name">Անուն</label>
-                    <input type="text" id="first-name" name="firstName"
-                           placeholder="Մուտքագրեք ձեր անունը"
-                           minlength="2" maxlength="30" required>
-                </p>
-
-                <p>
-                    <label for="last-name">Ազգանուն</label>
-                    <input type="text" id="last-name" name="lastName"
-                           placeholder="Մուտքագրեք ձեր ազգանունը"
-                           minlength="2" maxlength="40" required>
+                    <input
+                            type="text"
+                            id="first-name"
+                            name="firstName"
+                            placeholder="Մուտքագրեք ձեր անունը"
+                            aria-describedby="first-name-error"
+                            required
+                    >
+                    <small id="first-name-error" class="field-error"></small>
                 </p>
 
                 <p>
                     <label for="email">Էլեկտրոնային հասցե</label>
-                    <input type="email" id="email" name="email"
-                           placeholder="example@email.com"
-                           maxlength="100" required>
-                </p>
-
-                <p>
-                    <label for="phone">Հեռախոսահամար</label>
-                    <input type="tel" id="phone" name="phone"
-                           placeholder="+37499123456"
-                           pattern="\+374[0-9]{8}"
-                           title="Մուտքագրեք հեռախոսահամարը +374XXXXXXXX ձևաչափով"
-                           required>
+                    <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="example@email.com"
+                            aria-describedby="email-error"
+                            required
+                    >
+                    <small id="email-error" class="field-error"></small>
                 </p>
             </fieldset>
 
@@ -379,58 +410,62 @@
                 <legend>Ուղևորության տվյալներ</legend>
 
                 <p>
-                    <label for="route">Ընտրեք երթուղին</label>
-                    <select id="route" name="route" required>
-                        <option value="">Ընտրեք երթուղին</option>
-                        <option value="garni-geghard">Գառնի և Գեղարդ</option>
-                        <option value="sevan">Սևան</option>
-                        <option value="dilijan">Դիլիջան</option>
-                        <option value="tatev">Տաթև</option>
-                        <option value="khor-virap">Խոր Վիրապ</option>
-                        <option value="amberd">Ամբերդ</option>
+                    <label for="booking-tour">Ընտրեք ուղևորությունը</label>
+                    <select
+                            id="booking-tour"
+                            name="tour"
+                            aria-describedby="booking-tour-error"
+                            required
+                    >
+                        <option value="">Ընտրեք ուղևորությունը</option>
                     </select>
-                </p>
-
-                <p>
-                    <label for="passengers">Ուղևորների քանակ</label>
-                    <input type="number" id="passengers" name="passengers"
-                           min="1" max="20" required>
-                </p>
-
-                <p>
-                    <label for="start-date">Մեկնարկի ամսաթիվ</label>
-                    <input type="date" id="start-date" name="startDate" required>
-                </p>
-
-                <p>Ուղևորության տեսակը</p>
-                <input type="radio" id="one-day" name="tripType"
-                       value="one-day" required>
-                <label for="one-day">Մեկօրյա</label>
-
-                <input type="radio" id="multi-day" name="tripType"
-                       value="multi-day">
-                <label for="multi-day">Բազմօրյա</label>
-
-                <p>Լրացուցիչ ծառայություններ</p>
-                <input type="checkbox" id="guide" name="additionalService"
-                       value="guide">
-                <label for="guide">Ցանկանում եմ ուղեկցորդ</label>
-
-                <input type="checkbox" id="transport" name="additionalService"
-                       value="transport">
-                <label for="transport">Լրացուցիչ տրանսպորտային ծառայություն</label>
-
-                <p>
-                    <label for="message">Լրացուցիչ հաղորդագրություն կամ մեկնաբանություն</label>
-                    <textarea id="message" name="message"
-                              rows="6" minlength="10" maxlength="500"
-                              placeholder="Գրեք ձեր ցանկությունները կամ հարցերը..."></textarea>
+                    <small id="booking-tour-error" class="field-error"></small>
                 </p>
             </fieldset>
 
-            <button type="submit">Ուղարկել ամրագրման հարցումը</button>
+            <button type="submit">Ուղարկել հարցումը</button>
             <button type="reset">Մաքրել ձևը</button>
+
+            <p id="booking-success" role="status" aria-live="polite"></p>
+
         </form>
+    </section>
+
+    <!-- Լաբորատոր 14․ անելիքների ցուցակ -->
+    <section id="tasks-section">
+
+        <h2>Իմ անելիքները</h2>
+
+        <form id="task-form">
+
+            <label for="task-input">Նոր առաջադրանք</label>
+
+            <input
+                    type="text"
+                    id="task-input"
+                    placeholder="Օրինակ՝ պատրաստել ուղևորությունը"
+                    required
+            >
+
+            <button type="submit">Ավելացնել</button>
+
+        </form>
+
+        <p id="task-message" role="status" aria-live="polite"></p>
+
+        <div class="task-filters">
+
+            <label for="task-filter">Ցուցադրել</label>
+
+            <select id="task-filter">
+                <option value="all">Բոլորը</option>
+                <option value="completed">Ավարտվածները</option>
+            </select>
+
+        </div>
+
+        <ul id="task-list"></ul>
+
     </section>
 
     <section id="contacts">
