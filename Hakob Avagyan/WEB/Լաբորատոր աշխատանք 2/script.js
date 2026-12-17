@@ -1,7 +1,9 @@
 (function () {
     "use strict";
 
-    const items = [
+    const STORAGE_TODOS_KEY = "akt_volunteer_todos_v1";
+
+    const FALLBACK_ITEMS = [
         {
             id: 1,
             title: "Կանաչ Երևան 2025",
@@ -11,8 +13,7 @@
             image: "eco-program.jpg",
             alt: "Կամավորներ ծառ են տնկում Երևանում",
             description: "Ծրագիրն ուղղված է Երևանի կանաչ ծածկույթի ավելացմանը, ծառատնկմանը և կանաչ գոտիների խնամքին։",
-            isNew: true,
-            link: "register.html"
+            isNew: true
         },
         {
             id: 2,
@@ -23,8 +24,7 @@
             image: "education-program.jpg",
             alt: "Կամավոր ուսուցիչ դասաժամ է անցկացնում",
             description: "Կամավոր ուսուցիչներ մեկնում են մարզեր՝ մաթեմատիկա, ծրագրավորում և անգլերեն դասավանդելու։",
-            isNew: false,
-            link: "register.html"
+            isNew: false
         },
         {
             id: 3,
@@ -35,8 +35,7 @@
             image: "social-program.jpg",
             alt: "Կամավորը օգնում է տարեցներին",
             description: "Աջակցություն և հոգատարություն ավագ քաղաքացիներին ու խոցելի խմբերին մեկուսացումը նվազեցնելու նպատակով։",
-            isNew: false,
-            link: "register.html"
+            isNew: false
         },
         {
             id: 4,
@@ -47,8 +46,7 @@
             image: "health-program.jpg",
             alt: "Արյան դոնորության ակցիա",
             description: "Արյան դոնորության կամավորական արշավներ և հանրային առողջության իրազեկման միջոցառումներ։",
-            isNew: false,
-            link: "register.html"
+            isNew: false
         },
         {
             id: 5,
@@ -59,8 +57,7 @@
             image: "culture-program.jpg",
             alt: "Մշակութային ժառանգության պահպանում",
             description: "Պատմամշակութային հուշարձանների բարեկարգման, պահպանման և ուղեկցող էքսկուրսիաների կազմակերպում։",
-            isNew: false,
-            link: "register.html"
+            isNew: false
         },
         {
             id: 6,
@@ -71,19 +68,52 @@
             image: "sport-program.jpg",
             alt: "Մարզական միջոցառումների կազմակերպում",
             description: "Մարզական բացօթյա խաղերի և համայնքային վազքարշավների կազմակերպում երիտասարդների համար։",
-            isNew: false,
-            link: "register.html"
+            isNew: false
         }
     ];
 
-    const programsData = JSON.parse(JSON.stringify(items));
+    const gridEl = document.getElementById("cards-grid");
+    const stateBox = document.getElementById("catalog-state");
+    const searchInput = document.getElementById("search-title");
+    const categorySelect = document.getElementById("filter-category");
+    const resetFiltersBtn = document.getElementById("reset-filters");
+    const reloadJsonBtn = document.getElementById("reload-json");
+    const simulateErrorBtn = document.getElementById("simulate-error");
+
+    const programSelect = document.getElementById("selected-program");
+    const joinForm = document.getElementById("join-program-form");
+    const volunteerNameInput = document.getElementById("volunteer-name");
+    const formErrorEl = document.getElementById("join-form-error");
+    const formSuccessEl = document.getElementById("join-form-success");
+
+    const todoForm = document.getElementById("todo-form");
+    const todoInput = document.getElementById("todo-input");
+    const todoProgramSelect = document.getElementById("todo-program-select");
+    const todoListEl = document.getElementById("todo-list");
+
+    let catalogItems = [];
+    let selectedProgramId = null;
+    let todos = loadTodosFromStorage();
+
+    function setCatalogState(status, message) {
+        if (!stateBox) return;
+        stateBox.className = "catalog-state state-" + status;
+        stateBox.textContent = message;
+        stateBox.style.display = "block";
+    }
+
+    function hideCatalogState() {
+        if (!stateBox) return;
+        stateBox.style.display = "none";
+    }
 
     function createProgramCard(item) {
         const article = document.createElement("article");
         article.className = "program-card";
         article.dataset.id = String(item.id);
-        article.dataset.category = item.category;
-        article.dataset.hours = String(item.value);
+        if (String(item.id) === String(selectedProgramId)) {
+            article.classList.add("is-selected");
+        }
 
         if (item.isNew) {
             const badge = document.createElement("span");
@@ -128,156 +158,336 @@
         const actionDiv = document.createElement("div");
         actionDiv.className = "card-action";
 
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "btn-select-card";
+        selectBtn.textContent = String(item.id) === String(selectedProgramId)
+            ? "✓ Ընտրված է ձևում"
+            : "Ընտրել ձևում";
+        selectBtn.addEventListener("click", function () {
+            selectProgramForForm(item.id, true);
+        });
+
         const joinLink = document.createElement("a");
         joinLink.className = "btn-join";
-        joinLink.href = `${item.link}?program=${encodeURIComponent(item.title)}`;
+        joinLink.href = `#join-section`;
         joinLink.textContent = "Միանալ";
+        joinLink.addEventListener("click", function () {
+            selectProgramForForm(item.id, false);
+        });
 
-        actionDiv.appendChild(joinLink);
+        actionDiv.append(selectBtn, joinLink);
         body.append(tag, title, desc, metaRow, actionDiv);
         article.append(figure, body);
 
         return article;
     }
 
-    function renderCards(list) {
-        const grid = document.getElementById("cards-grid");
-        if (!grid) return;
+    function populateProgramSelects(items) {
+        const optionsHtml = items
+            .map(item => `<option value="${item.id}">${item.title} (${item.category} — ${item.value} ժ)</option>`)
+            .join("");
 
-        grid.replaceChildren();
+        if (programSelect) {
+            const currentVal = programSelect.value;
+            programSelect.innerHTML = `<option value="">— Պարտադիր ընտրեք ծրագիրը —</option>${optionsHtml}`;
+            if (currentVal && items.some(i => String(i.id) === String(currentVal))) {
+                programSelect.value = currentVal;
+            }
+        }
+
+        if (todoProgramSelect) {
+            const currentTodoVal = todoProgramSelect.value;
+            todoProgramSelect.innerHTML = `<option value="">Ընդհանուր ծրագիր</option>${optionsHtml}`;
+            if (currentTodoVal && items.some(i => String(i.id) === String(currentTodoVal))) {
+                todoProgramSelect.value = currentTodoVal;
+            }
+        }
+    }
+
+    function selectProgramForForm(id, scrollToForm) {
+        selectedProgramId = id ? String(id) : null;
+        if (programSelect) {
+            programSelect.value = selectedProgramId || "";
+            if (formErrorEl && programSelect.value) {
+                formErrorEl.style.display = "none";
+            }
+        }
+        applySearchAndFilter();
+
+        if (scrollToForm && joinForm) {
+            joinForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+    }
+
+    function applySearchAndFilter() {
+        if (!gridEl) return;
+
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        const selectedCategory = categorySelect ? categorySelect.value : "all";
+
+        const filtered = catalogItems.filter(item => {
+            const matchesTitle = item.title.toLowerCase().includes(query);
+            const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
+            return matchesTitle && matchesCategory;
+        });
+
+        gridEl.replaceChildren();
+
+        if (catalogItems.length === 0) {
+            setCatalogState("empty", "Կատալոգում կամավորական ծրագրեր առկա չեն։");
+            return;
+        }
+
+        if (filtered.length === 0) {
+            setCatalogState("empty", "Նշված որոնման կամ «Գործունեության ոլորտ» զտիչի պայմաններով ծրագրեր չեն գտնվել։");
+            return;
+        }
+
+        hideCatalogState();
         const fragment = document.createDocumentFragment();
-
-        list.forEach(item => {
-            fragment.appendChild(createProgramCard(item));
-        });
-
-        grid.appendChild(fragment);
+        filtered.forEach(item => fragment.appendChild(createProgramCard(item)));
+        gridEl.appendChild(fragment);
     }
 
-    function calculateStats(list, threshold) {
-        const durations = list.map(item => item.value);
-        const total = durations.reduce((sum, h) => sum + h, 0);
-        const max = durations.length ? Math.max(...durations) : 0;
-        const aboveThreshold = list.filter(item => item.value > threshold).length;
-        const sampleCulture = list.find(item => item.category === "Մշակույթ");
+    async function loadCatalogFromJson(forceError) {
+        setCatalogState("loading", "⏳ Բեռնվում են կամավորական ծրագրերը JSON-ից...");
+        if (gridEl) gridEl.replaceChildren();
 
-        return { total, max, aboveThreshold, sampleCulture };
-    }
-
-    function renderStats(list, threshold) {
-        const statsSection = document.getElementById("stats-section");
-        if (!statsSection) return;
-
-        const stats = calculateStats(list, threshold);
-        const longTitles = list
-            .filter(item => item.value >= 4)
-            .map(item => `${item.title} (${item.value} ժ)`)
-            .join(", ") || "Չկան";
-
-        statsSection.innerHTML = `
-            <div class="stats-box">
-                <h3>📊 №14 Ծրագրերի տվյալների վերլուծություն</h3>
-                <p><strong>Ընդհանուր տևողություն՝</strong> ${stats.total} ժամ</p>
-                <p><strong>Առավելագույն տևողություն՝</strong> ${stats.max} ժամ</p>
-                <p><strong>${threshold} ժամից մեծ տևողությամբ ծրագրեր՝</strong> ${stats.aboveThreshold} հատ</p>
-                <p><strong>4+ ժամ տևողությամբ ծրագրեր՝</strong> ${longTitles}</p>
-            </div>
-        `;
-    }
-
-    renderCards(programsData);
-    renderStats(programsData, 3);
-
-    const gridEl = document.getElementById("cards-grid");
-    const domLog = document.getElementById("dom-lab-log");
-
-    function logDomAction(message) {
-        if (!domLog) return;
-        const item = document.createElement("li");
-        item.textContent = message;
-        domLog.prepend(item);
-    }
-
-    const btnHighlightFirst = document.getElementById("dom-highlight-first");
-    if (btnHighlightFirst && gridEl) {
-        btnHighlightFirst.addEventListener("click", function () {
-            const allCards = gridEl.querySelectorAll(".program-card");
-            allCards.forEach(c => c.classList.remove("dom-highlighted"));
-
-            const firstCard = gridEl.firstElementChild;
-            if (firstCard) {
-                firstCard.classList.add("dom-highlighted");
-                const heading = firstCard.querySelector("h3");
-                logDomAction("Ընդգծվեց առաջին քարտը՝ " + (heading ? heading.textContent : ""));
+        try {
+            if (forceError) {
+                throw new Error("Սիմուլացված ցանցային կամ JSON բեռնման սխալ։");
             }
-        });
+
+            const response = await fetch("programs.json", { cache: "no-store" });
+            if (!response.ok) {
+                throw new Error("HTTP սխալ՝ " + response.status);
+            }
+
+            const rawText = await response.text();
+            const parsed = JSON.parse(rawText);
+            catalogItems = Array.isArray(parsed) ? parsed : [];
+
+            populateProgramSelects(catalogItems);
+            applySearchAndFilter();
+            setCatalogState("success", `✓ Բեռնված է ${catalogItems.length} կամավորական ծրագիր (programs.json)։`);
+            setTimeout(() => {
+                if (stateBox && stateBox.classList.contains("state-success")) {
+                    hideCatalogState();
+                }
+            }, 2500);
+        } catch (err) {
+            catalogItems = JSON.parse(JSON.stringify(FALLBACK_ITEMS));
+            populateProgramSelects(catalogItems);
+            applySearchAndFilter();
+            setCatalogState(
+                "error",
+                `⚠ JSON բեռնման սխալ (${err.message})։ Կիրառվել են պահուստային տվյալները։`
+            );
+        }
     }
 
-    const categorySelect = document.getElementById("dom-category-filter");
-    if (categorySelect) {
-        categorySelect.addEventListener("change", function () {
-            const selected = this.value;
-            const filtered = selected === "all"
-                ? programsData
-                : programsData.filter(item => item.category === selected);
-
-            renderCards(filtered);
-            renderStats(filtered, 3);
-            logDomAction(`Ֆիլտրվեց ըստ «${selected}» (ցուցադրված քարտեր՝ ${filtered.length})`);
-        });
-    }
-
-    let tempCounter = 1;
-    const btnAddTemp = document.getElementById("dom-add-card");
-    if (btnAddTemp && gridEl) {
-        btnAddTemp.addEventListener("click", function () {
-            const extraCard = createProgramCard({
-                id: 100 + tempCounter,
-                title: `Հատուկ ակցիա #${tempCounter}`,
-                category: "Էկոլոգիա",
-                value: 5,
-                location: "Դիլիջան",
-                image: "eco-program.jpg",
-                alt: "Հատուկ կամավորական ակցիա",
-                description: "DOM-ով դինամիկ ստեղծված փորձնական կամավորական ծրագրի քարտ։",
-                isNew: true,
-                link: "register.html"
+    if (joinForm) {
+        if (programSelect) {
+            programSelect.addEventListener("change", function () {
+                selectProgramForForm(this.value, false);
             });
-            extraCard.classList.add("dom-temp-card");
-            gridEl.appendChild(extraCard);
-            logDomAction(`Ավելացվեց նոր DOM քարտ՝ «Հատուկ ակցիա #${tempCounter}»`);
-            tempCounter++;
-        });
-    }
+        }
 
-    const btnRemoveLast = document.getElementById("dom-remove-last");
-    if (btnRemoveLast && gridEl) {
-        btnRemoveLast.addEventListener("click", function () {
-            const lastCard = gridEl.lastElementChild;
-            if (lastCard) {
-                const titleText = lastCard.querySelector("h3")?.textContent || "Քարտ";
-                lastCard.remove();
-                logDomAction(`Հեռացվեց վերջին DOM քարտը՝ «${titleText}»`);
+        joinForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const chosenId = programSelect ? programSelect.value : "";
+            const volunteerName = volunteerNameInput ? volunteerNameInput.value.trim() : "";
+
+            if (!chosenId) {
+                if (formErrorEl) {
+                    formErrorEl.textContent = "Պարտադիր ընտրեք համապատասխան կամավորական ծրագրի քարտը/տարբերակը։";
+                    formErrorEl.style.display = "block";
+                }
+                if (formSuccessEl) formSuccessEl.style.display = "none";
+                if (programSelect) programSelect.focus();
+                return;
             }
+
+            if (!volunteerName) {
+                if (formErrorEl) {
+                    formErrorEl.textContent = "Խնդրում ենք մուտքագրել կամավորի անունը։";
+                    formErrorEl.style.display = "block";
+                }
+                if (formSuccessEl) formSuccessEl.style.display = "none";
+                if (volunteerNameInput) volunteerNameInput.focus();
+                return;
+            }
+
+            if (formErrorEl) formErrorEl.style.display = "none";
+
+            const programObj = catalogItems.find(item => String(item.id) === String(chosenId));
+            const programTitle = programObj ? programObj.title : "Ընտրված ծրագիր";
+
+            addTodo(`Մասնակցել «${programTitle}» ծրագրին (${volunteerName})`, chosenId);
+
+            if (formSuccessEl) {
+                formSuccessEl.textContent = `✓ Դիմումը գրանցվեց «${programTitle}» ծրագրի համար։ Անելիքը պահպանվել է։`;
+                formSuccessEl.style.display = "block";
+            }
+
+            joinForm.reset();
+            selectedProgramId = null;
+            applySearchAndFilter();
         });
     }
 
-    const btnResetDom = document.getElementById("dom-reset");
-    if (btnResetDom) {
-        btnResetDom.addEventListener("click", function () {
+    function loadTodosFromStorage() {
+        try {
+            const saved = localStorage.getItem(STORAGE_TODOS_KEY);
+            if (!saved) {
+                return [
+                    {
+                        id: Date.now() + 1,
+                        text: "Մասնակցել «Կանաչ Երևան 2025» ծրագրին",
+                        programId: "1",
+                        done: false
+                    }
+                ];
+            }
+            const parsed = JSON.parse(saved);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveTodosToStorage() {
+        try {
+            localStorage.setItem(STORAGE_TODOS_KEY, JSON.stringify(todos));
+        } catch (_) {
+            // Անտեսել պահեստի սահմանափակումները
+        }
+    }
+
+    function addTodo(text, programId) {
+        const cleanText = String(text || "").trim();
+        if (!cleanText) return;
+
+        todos.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            text: cleanText,
+            programId: programId || "",
+            done: false
+        });
+        saveTodosToStorage();
+        renderTodos();
+    }
+
+    function toggleTodo(id) {
+        todos = todos.map(t => (t.id === id ? { ...t, done: !t.done } : t));
+        saveTodosToStorage();
+        renderTodos();
+    }
+
+    function deleteTodo(id) {
+        todos = todos.filter(t => t.id !== id);
+        saveTodosToStorage();
+        renderTodos();
+    }
+
+    function renderTodos() {
+        if (!todoListEl) return;
+        todoListEl.replaceChildren();
+
+        if (todos.length === 0) {
+            const emptyLi = document.createElement("li");
+            emptyLi.className = "todo-empty";
+            emptyLi.textContent = "Անելիքների ցուցակը դատարկ է։ Ավելացրեք առաջադրանք՝ օրինակ «մասնակցել ծրագրին»։";
+            todoListEl.appendChild(emptyLi);
+            return;
+        }
+
+        todos.forEach(todo => {
+            const li = document.createElement("li");
+            li.className = "todo-item" + (todo.done ? " is-done" : "");
+
+            const leftDiv = document.createElement("div");
+            leftDiv.className = "todo-left";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = Boolean(todo.done);
+            checkbox.id = "todo-" + todo.id;
+            checkbox.addEventListener("change", function () {
+                toggleTodo(todo.id);
+            });
+
+            const label = document.createElement("label");
+            label.htmlFor = "todo-" + todo.id;
+            label.textContent = todo.text;
+
+            leftDiv.append(checkbox, label);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-todo-delete";
+            delBtn.textContent = "Հեռացնել";
+            delBtn.addEventListener("click", function () {
+                deleteTodo(todo.id);
+            });
+
+            li.append(leftDiv, delBtn);
+            todoListEl.appendChild(li);
+        });
+    }
+
+    if (todoForm) {
+        todoForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const rawText = todoInput ? todoInput.value.trim() : "";
+            const chosenProgId = todoProgramSelect ? todoProgramSelect.value : "";
+
+            if (!rawText && !chosenProgId) {
+                if (todoInput) todoInput.focus();
+                return;
+            }
+
+            let finalText = rawText;
+            if (chosenProgId) {
+                const prog = catalogItems.find(i => String(i.id) === String(chosenProgId));
+                if (prog && !finalText) {
+                    finalText = `Մասնակցել «${prog.title}» ծրագրին`;
+                } else if (prog && finalText) {
+                    finalText = `${finalText} — ${prog.title}`;
+                }
+            }
+
+            addTodo(finalText, chosenProgId);
+            if (todoInput) todoInput.value = "";
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applySearchAndFilter);
+    }
+    if (categorySelect) {
+        categorySelect.addEventListener("change", applySearchAndFilter);
+    }
+    if (resetFiltersBtn) {
+        resetFiltersBtn.addEventListener("click", function () {
+            if (searchInput) searchInput.value = "";
             if (categorySelect) categorySelect.value = "all";
-            renderCards(programsData);
-            renderStats(programsData, 3);
-            logDomAction("Վերականգնվեցին բոլոր սկզբնական քարտերը items զանգվածից");
+            applySearchAndFilter();
+        });
+    }
+    if (reloadJsonBtn) {
+        reloadJsonBtn.addEventListener("click", function () {
+            loadCatalogFromJson(false);
+        });
+    }
+    if (simulateErrorBtn) {
+        simulateErrorBtn.addEventListener("click", function () {
+            loadCatalogFromJson(true);
         });
     }
 
-    document.querySelectorAll(".dv-toggle").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            const target = document.getElementById(btn.dataset.target);
-            if (!target) return;
-            const hidden = target.classList.toggle(btn.dataset.class);
-            btn.textContent = hidden ? "Ցույց տալ «Տարր 2»-ը" : "Թաքցնել «Տարր 2»-ը";
-        });
-    });
+    renderTodos();
+    loadCatalogFromJson(false);
 })();

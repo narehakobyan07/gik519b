@@ -3,13 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Կամավորական կենտրոն ԱԿՏ — Հայաստան. ծրագրեր և նախաձեռնություններ">
+    <meta name="description" content="Կամավորական կենտրոն ԱԿՏ — ծրագրերի կատալոգ, որոնում, զտում, գրանցում և անելիքներ">
     <title>Կամավորական կենտրոն «ԱԿՏ»</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<a href="#initiatives" class="skip-link">Անցնել բովանդակությանը</a>
 
 <header>
     <div class="header-container">
@@ -19,76 +17,107 @@
         </div>
         <nav aria-label="Գլխավոր նավիգացիա">
             <ul>
-                <li><a href="programs.html">Ծրագրեր</a></li>
-                <li><a href="#about">Մեր մասին</a></li>
-                <li><a href="register.html">Միանալ</a></li>
-                <li><a href="#contact">Կապ</a></li>
+                <li><a href="#catalog-section">Ծրագրեր</a></li>
+                <li><a href="#join-section">Միանալ</a></li>
+                <li><a href="#todos-section">Անելիքներ</a></li>
+                <li><a href="#contact-section">Կապ</a></li>
             </ul>
         </nav>
     </div>
 </header>
 
 <main>
-    <section id="initiatives">
-        <h2>Կամավորական ծրագրեր և նախաձեռնություններ</h2>
+    <section id="catalog-section">
+        <h2>Կամավորական ծրագրերի կատալոգ</h2>
 
-        <div class="dom-controls">
-            <label for="dom-category-filter"><strong>Ոլորտ՝</strong></label>
-            <select id="dom-category-filter">
-                <option value="all">Բոլոր ոլորտները</option>
-                <option value="Էկոլոգիա">Էկոլոգիա</option>
-                <option value="Կրթություն">Կրթություն</option>
-                <option value="Սոցիալական">Սոցիալական</option>
-                <option value="Առողջություն">Առողջություն</option>
-                <option value="Մշակույթ">Մշակույթ</option>
-                <option value="Սպորտ">Սպորտ</option>
-            </select>
+        <div class="filter-toolbar" role="region" aria-label="Որոնում և զտում">
+            <div class="filter-group">
+                <label for="search-title">Որոնում ըստ վերնագրի</label>
+                <input type="search" id="search-title" placeholder="Օրինակ՝ Կանաչ Երևան, Կամուրջ...">
+            </div>
 
-            <button type="button" id="dom-highlight-first" class="btn-dom">Ընդգծել 1-ին քարտը</button>
-            <button type="button" id="dom-add-card" class="btn-dom">+ Ավելացնել քարտ</button>
-            <button type="button" id="dom-remove-last" class="btn-dom">− Հեռացնել վերջինը</button>
-            <button type="button" id="dom-reset" class="btn-reset">↺ Վերականգնել</button>
+            <div class="filter-group">
+                <label for="filter-category">Գործունեության ոլորտ</label>
+                <select id="filter-category">
+                    <option value="all">Բոլոր ոլորտները</option>
+                    <option value="Էկոլոգիա">Էկոլոգիա</option>
+                    <option value="Կրթություն">Կրթություն</option>
+                    <option value="Սոցիալական">Սոցիալական</option>
+                    <option value="Առողջություն">Առողջություն</option>
+                    <option value="Մշակույթ">Մշակույթ</option>
+                    <option value="Սպորտ">Սպորտ</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="reset-filters" class="btn-secondary">Մաքրել զտիչը</button>
+                <button type="button" id="reload-json" class="btn-secondary">Վերաբեռնել JSON</button>
+                <button type="button" id="simulate-error" class="btn-outline-danger">Ստուգել սխալի վիճակը</button>
+            </div>
         </div>
 
-        <div class="articles-grid" id="cards-grid"></div>
+        <!-- Բեռնման վիճակների հաղորդագրության բլոկ -->
+        <div id="catalog-state" class="catalog-state" role="status" aria-live="polite"></div>
 
-        <div class="dom-log-wrap">
-            <strong>DOM փորձերի մատյան՝</strong>
-            <ul id="dom-lab-log"></ul>
+        <div id="cards-grid" class="articles-grid"></div>
+    </section>
+
+    <section id="join-section">
+        <h2>Միանալ ծրագրին (պարտադիր քարտի/ծրագրի ընտրությամբ)</h2>
+
+        <form id="join-program-form" class="panel-card" novalidate>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="selected-program">Ընտրված կամավորական ծրագիր <span class="req">*</span></label>
+                    <select id="selected-program" name="programId" required>
+                        <option value="">— Պարտադիր ընտրեք ծրագիրը —</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="volunteer-name">Կամավորի անունը <span class="req">*</span></label>
+                    <input type="text" id="volunteer-name" name="volunteerName" placeholder="Մուտքագրեք ձեր անունը" required>
+                </div>
+            </div>
+
+            <div id="join-form-error" class="msg-error" role="alert"></div>
+            <div id="join-form-success" class="msg-success" role="status" aria-live="polite"></div>
+
+            <div class="form-submit-row">
+                <button type="submit" class="btn-primary">Հաստատել մասնակցությունը և ավելացնել անելիք</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="todos-section">
+        <h2>Կամավորի անելիքներ («մասնակցել ծրագրին»)</h2>
+
+        <div class="panel-card">
+            <form id="todo-form" class="todo-form">
+                <input type="text" id="todo-input" placeholder="Օրինակ՝ մասնակցել ծրագրին կամ պատրաստել գույք...">
+                <select id="todo-program-select" aria-label="Կապել ծրագրին">
+                    <option value="">Ընդհանուր ծրագիր</option>
+                </select>
+                <button type="submit" class="btn-primary">Ավելացնել</button>
+            </form>
+
+            <ul id="todo-list" class="todo-list"></ul>
         </div>
     </section>
 
-    <section id="stats-section"></section>
-
-    <section id="display-visibility">
-        <h2>Փորձարկում՝ display և visibility</h2>
-        <p class="dv-title"><code>display: none</code></p>
-        <div class="dv-row">
-            <div class="dv-box">Տարր 1</div>
-            <div class="dv-box demo-hidden-display" id="dv-target-display">Տարր 2</div>
-            <div class="dv-box">Տարր 3</div>
-        </div>
-        <button type="button" class="btn-reset dv-toggle" data-target="dv-target-display" data-class="demo-hidden-display">Ցույց տալ «Տարր 2»-ը</button>
-    </section>
-
-    <section id="about">
-        <h2>Մեր մասին</h2>
-        <p>ԱԿՏ կամավորական կենտրոնը հիմնադրվել է 2015 թ.-ին Երևանում։</p>
-    </section>
-
-    <section id="contact">
+    <section id="contact-section">
         <h2>Կապ մեզ հետ</h2>
-        <address>Հասցե՝ Աբովյան 15/3, Երևան | Հեռ.՝ +374 11 12-34-56</address>
+        <address>
+            <strong>Կամավորական կենտրոն «ԱԿՏ»</strong> · Երևան, Աբովյան փ. 15/3 ·
+            <a href="mailto:info@akt-volunteer.am">info@akt-volunteer.am</a>
+        </address>
     </section>
 </main>
 
 <footer>
-    <div class="footer-bottom">
-        <small>© 2025 Կամավորական կենտրոն «ԱԿՏ»։ Բոլոր իրավունքները պաշտպանված են։</small>
-    </div>
+    <small>© 2025 Կամավորական կենտրոն «ԱԿՏ»։ Բոլոր իրավունքները պաշտպանված են։</small>
 </footer>
 
 <script src="script.js" defer></script>
-
 </body>
 </html>
