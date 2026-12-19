@@ -13,521 +13,301 @@ console.log("Տարբերակը:", variant);
 
 
 // =====================================================
-// ՕԲՅԵԿՏՆԵՐԻ ԵՎ ԶԱՆԳՎԱԾԻ ՏՎՅԱԼՆԵՐ
+// ԼԱԲՈՐԱՏՈՐ 15․ ՏՎՅԱԼՆԵՐԻ ԲԵՌՆՈՒՄ JSON ՖԱՅԼԻՑ
 // =====================================================
 
-// Յուրաքանչյուր օբյեկտ նկարագրում է մեկ զբոսաշրջային ուղևորություն։
+// Ուղևորությունների տվյալները սկզբում դատարկ են։
+let items = [];
 
-const items = [
-    {
-        id: 1,
-        title: "Գառնի և Գեղարդ",
-        image: "../images/garni.png",
-        alt: "Գառնիի հեթանոսական տաճար",
-        description: "Բացահայտեք Գառնիի հեթանոսական տաճարը և Գեղարդի վանական համալիրը։ Այս ճանապարհորդությունը համատեղում է Հայաստանի պատմությունը, մշակույթը և բնության գեղեցկությունը։",
-        price: "25,000 դրամ",
-        duration: "1 օր",
-        badge: "Հատուկ առաջարկ",
-        category: "Կոտայք",
-        value: 1,
-        isNew: true
-    },
-    {
-        id: 2,
-        title: "Սևան",
-        image: "../images/garni.png",
-        alt: "Սևանա լիճ",
-        description: "Հանգստացեք Սևանա լճի ափին, այցելեք Սևանավանք և բացահայտեք Հայաստանի բնության գեղեցկությունը։",
-        price: "20,000 դրամ",
-        duration: "1 օր",
-        category: "Գեղարքունիք",
-        value: 1,
-        isNew: false
-    },
-    {
-        id: 3,
-        title: "Տաթև",
-        image: "../images/tatev.png",
-        alt: "Տաթևի վանական համալիր",
-        description: "Այցելեք Տաթևի վանք, օգտվեք աշխարհի երկար ճոպանուղիներից մեկից և բացահայտեք Սյունիքի պատմամշակութային ժառանգությունը։",
-        price: "45,000 դրամ",
-        duration: "2 օր",
-        category: "Սյունիք",
-        value: 2,
-        isNew: true
-    },
-    {
-        id: 4,
-        title: "Դիլիջան",
-        image: "../images/garni.png",
-        alt: "Դիլիջանի բնություն",
-        description: "Բացահայտեք Դիլիջանի անտառները, հին քաղաքային փողոցները և Հաղարծինի վանական համալիրը։",
-        price: "22,000 դրամ",
-        duration: "1 օր",
-        category: "Տավուշ",
-        value: 1,
-        isNew: false
-    },
-    {
-        id: 5,
-        title: "Խոր Վիրապ",
-        image: "../images/tatev.png",
-        alt: "Խոր Վիրապի վանք",
-        description: "Այցելեք Խոր Վիրապի վանքը և վայելեք Արարատ լեռան գեղեցիկ տեսարանը։",
-        price: "18,000 դրամ",
-        duration: "1 օր",
-        category: "Արարատ",
-        value: 1,
-        isNew: false
-    },
-    {
-        id: 6,
-        title: "Ամբերդ",
-        image: "../images/garni.png",
-        alt: "Ամբերդ ամրոց",
-        description: "Ճանաչեք միջնադարյան Ամբերդ ամրոցը և Հայաստանի պատմական ճարտարապետական ժառանգությունը։",
-        price: "30,000 դրամ",
-        duration: "2 օր",
-        category: "Արագածոտն",
-        value: 2,
-        isNew: true
+// DOM տարրեր։
+const cardsParent = document.querySelector(".tour-cards");
+const searchInput = document.querySelector("#tour-search");
+const categorySelect = document.querySelector("#tour-category");
+const catalogStatus = document.querySelector("#catalog-status");
+const selectedTourMessage = document.querySelector("#selected-tour-message");
+const bookingTourSelect = document.querySelector("#booking-tour");
+
+// Ընթացիկ որոնման և զտման արժեքները։
+let currentQuery = "";
+let currentCategory = "";
+
+// JSON ֆայլից տվյալները բեռնելու ֆունկցիա։
+async function loadItems() {
+
+    if (!catalogStatus) {
+        return;
     }
-];
 
+    catalogStatus.textContent = "Տվյալները բեռնվում են։";
+    catalogStatus.className = "catalog-loading";
 
-// Տևողությունները ստանում ենք items զանգվածից։
+    // Հեռացնում ենք նախկին սխալի հաղորդագրությունը։
+    cardsParent?.replaceChildren();
 
-const tourDurations = items.map(item => item.value);
+    try {
 
-console.log("Տուրերի տևողությունները:", tourDurations);
+        const response = await fetch("../data/items.json");
 
-
-// =====================================================
-// PROMPT ԵՎ ՀԱՇՎԱՐԿՆԵՐ
-// =====================================================
-
-// Prompt-ը և դրա հետ կապված բոլոր հաշվարկները
-// տեղափոխված են առանձին ֆունկցիայի մեջ։
-
-function demoBasics() {
-
-    // Օգտվողից ստանում ենք շեմային արժեքը։
-
-    const userInput = prompt(
-        "Մուտքագրեք տուրի տևողության շեմը օրերով:"
-    );
-
-    // Ստուգում ենք մուտքագրված արժեքը։
-
-    if (userInput === null) {
-
-        console.log("Օգտվողը չեղարկել է մուտքագրումը։");
-
-    } else if (userInput.trim() === "") {
-
-        console.log("Սխալ․ մուտքագրված արժեքը դատարկ է։");
-
-    } else {
-
-        const threshold = Number(userInput);
-
-        if (!Number.isFinite(threshold)) {
-
-            console.log("Սխալ․ անհրաժեշտ է մուտքագրել թիվ։");
-
-        } else if (threshold < 0) {
-
-            console.log("Սխալ․ տևողությունը չի կարող բացասական լինել։");
-
-        } else {
-
-            // Համեմատում ենք առաջին տուրի տևողությունը շեմի հետ։
-
-            if (tourDurations[0] > threshold) {
-
-                console.log(
-                    "Առաջին տուրի տևողությունը մեծ է մուտքագրված շեմից։"
-                );
-
-            } else if (tourDurations[0] < threshold) {
-
-                console.log(
-                    "Առաջին տուրի տևողությունը փոքր է մուտքագրված շեմից։"
-                );
-
-            } else {
-
-                console.log(
-                    "Առաջին տուրի տևողությունը հավասար է մուտքագրված շեմին։"
-                );
-
-            }
-
-            // Հաշվարկների նախապատրաստում։
-
-            let sum = 0;
-            let maxDuration = tourDurations[0];
-            let countAboveThreshold = 0;
-
-            console.log("Տուրերի տևողությունները՝ առանձին:");
-
-            // for ցիկլ։
-
-            for (let i = 0; i < tourDurations.length; i++) {
-
-                const duration = tourDurations[i];
-
-                sum += duration;
-
-                if (duration > maxDuration) {
-                    maxDuration = duration;
-                }
-
-                if (duration > threshold) {
-                    countAboveThreshold++;
-                }
-
-                console.log(
-                    "Տուր",
-                    i + 1,
-                    "—",
-                    duration,
-                    "օր"
-                );
-
-            }
-
-            // for...of ցիկլ։
-
-            console.log("for...of ցիկլի արդյունքները:");
-
-            for (const duration of tourDurations) {
-
-                console.log("Տևողություն:", duration, "օր");
-
-            }
-
-            // Ստուգում ենք՝ արդյոք բոլոր արժեքները հավասար են։
-
-            let allEqual = true;
-
-            for (let i = 1; i < tourDurations.length; i++) {
-
-                if (tourDurations[i] !== tourDurations[0]) {
-
-                    allEqual = false;
-                    break;
-
-                }
-
-            }
-
-            if (allEqual) {
-
-                console.log("Բոլոր տուրերի տևողությունները հավասար են։");
-
-            } else {
-
-                console.log("Տուրերի տևողությունները հավասար չեն։");
-
-            }
-
-            // Ստուգում ենք՝ կա՞ արդյոք շեմից մեծ արժեք։
-
-            let noMatchingValues = true;
-
-            for (const duration of tourDurations) {
-
-                if (duration > threshold) {
-
-                    noMatchingValues = false;
-                    break;
-
-                }
-
-            }
-
-            if (noMatchingValues) {
-
-                console.log(
-                    "Շեմից մեծ տևողությամբ տուրեր չկան։"
-                );
-
-            } else {
-
-                console.log(
-                    "Կան շեմից մեծ տևողությամբ տուրեր։"
-                );
-
-            }
-
-            // Վերջնական արդյունքներ։
-
-            console.log("========== ՀԱՇՎԱՐԿՆԵՐ ==========");
-
-            console.log("Տուրերի ընդհանուր քանակը:", tourDurations.length);
-
-            console.log("Տևողությունների գումարը:", sum, "օր");
-
-            console.log("Առավելագույն տևողությունը:", maxDuration, "օր");
-
-            console.log(
-                "Շեմից մեծ տևողությամբ տուրերի քանակը:",
-                countAboveThreshold
-            );
-
-            console.log("Մուտքագրված շեմը:", threshold, "օր");
-
-            console.log("===============================");
-
+        // Ստուգում ենք HTTP պատասխանի կարգավիճակը։
+        if (!response.ok) {
+            throw new Error(`HTTP սխալ՝ ${response.status}`);
         }
 
+        const loadedItems = await response.json();
+
+        // Ստուգում ենք՝ արդյոք ստացված տվյալները զանգված են։
+        if (!Array.isArray(loadedItems)) {
+            throw new Error("Ստացված տվյալները զանգված չեն։");
+        }
+
+        // Ստուգում ենք յուրաքանչյուր օբյեկտի պարտադիր դաշտերը։
+        const validItems = loadedItems.every(item =>
+            item &&
+            Number.isInteger(item.id) &&
+            typeof item.title === "string" &&
+            typeof item.image === "string" &&
+            typeof item.alt === "string" &&
+            typeof item.description === "string" &&
+            typeof item.price === "string" &&
+            typeof item.duration === "string" &&
+            typeof item.category === "string" &&
+            typeof item.value === "number" &&
+            typeof item.isNew === "boolean"
+        );
+
+        if (!validItems) {
+            throw new Error("JSON ֆայլում կան սխալ կառուցվածքով տվյալներ։");
+        }
+
+        // Ստուգում ենք ID-ների եզակիությունը։
+        const ids = loadedItems.map(item => item.id);
+
+        if (new Set(ids).size !== ids.length) {
+            throw new Error("Ուղևորությունների ID-ները պետք է եզակի լինեն։");
+        }
+
+        // Պահպանում ենք ստացված տվյալները հիմնական զանգվածում։
+        items = loadedItems;
+
+        // Ստեղծում ենք ուղղությունների ցանկը։
+        populateCategories();
+
+        // Ստեղծում ենք ամրագրման ընտրության ցանկը։
+        populateBookingTours();
+
+        // Կիրառում ենք որոնումն ու զտումը։
+        applyFilters();
+
+        if (items.length === 0) {
+            catalogStatus.textContent = "Ուղևորություններ դեռ չկան։";
+            catalogStatus.className = "catalog-empty";
+        } else {
+            catalogStatus.textContent = "Ուղևորությունները հաջողությամբ բեռնվեցին։";
+            catalogStatus.className = "catalog-success";
+        }
+
+        // Լաբորատոր 11-ի փորձարկումները կատարում ենք բեռնված տվյալների հիման վրա։
+        runLab11Tests();
+
+    } catch (error) {
+
+        console.error("Տվյալների բեռնման սխալ:", error);
+
+        catalogStatus.textContent =
+            "Չհաջողվեց բեռնել ուղևորությունները։ " + error.message;
+
+        catalogStatus.className = "catalog-error";
+
+        // Սխալի դեպքում ցուցադրում ենք նորից փորձելու կոճակ։
+        const retryButton = document.createElement("button");
+
+        retryButton.type = "button";
+        retryButton.textContent = "Նորից փորձել";
+
+        retryButton.addEventListener("click", loadItems);
+
+        catalogStatus.append(" ", retryButton);
+
+        items = [];
+
+        renderCards([]);
+
     }
 
 }
 
 
 // =====================================================
-// ՖՈՒՆԿՑԻԱՆԵՐ, MAP, FILTER, FIND ԵՎ JSON
+// ԼԱԲՈՐԱՏՈՐ 13․ ՈՐՈՆՈՒՄ ԵՎ ԶՏՈՒՄ
 // =====================================================
 
+// Ստեղծում ենք ուղղությունների ընտրության ցանկը։
+function populateCategories() {
 
-// 1. Սովորական function հայտարարությամբ
-// հաշվում ենք տուրերի տևողությունների գումարը։
-
-function calculateTotalValue(tourItems) {
-
-    let total = 0;
-
-    for (const item of tourItems) {
-
-        total += item.value;
-
+    if (!categorySelect) {
+        return;
     }
 
-    return total;
+    const previousCategory = categorySelect.value;
 
-}
+    categorySelect.replaceChildren();
 
+    const defaultOption = document.createElement("option");
 
-// 2. Սլաքային ֆունկցիայով հաշվում ենք միջին տևողությունը։
+    defaultOption.value = "";
+    defaultOption.textContent = "Բոլոր ուղղությունները";
 
-const calculateAverageValue = (tourItems) => {
+    categorySelect.append(defaultOption);
 
-    if (tourItems.length === 0) {
+    const categories = [...new Set(items.map(item => item.category))];
 
-        return 0;
+    categories.forEach(category => {
 
-    }
+        const option = document.createElement("option");
 
-    return calculateTotalValue(tourItems) / tourItems.length;
+        option.value = category;
+        option.textContent = category;
 
-};
-
-
-// 3. map() — ստանում ենք տուրերի վերնագրերի նոր զանգվածը։
-
-const tourTitles = items.map(item => item.title);
-
-
-// 4. filter() — ստանում ենք այն տուրերը,
-// որոնց տևողությունը մեծ է տրված շեմից։
-
-const filterToursByDuration = (tourItems, threshold) => {
-
-    return tourItems.filter(item => item.value > threshold);
-
-};
-
-
-// 5. find() — գտնում ենք տուրը ըստ id-ի։
-
-const findTourById = (tourItems, id) => {
-
-    return tourItems.find(item => item.id === id);
-
-};
-
-
-// 6. Լաբորատոր 11-ի փորձարկումներ։
-
-function demoLab11() {
-
-    console.log("========== LABORATORY 11 ==========");
-
-    console.log("Տուրերի քանակը:", items.length);
-
-    console.log(
-        "Տևողությունների գումարը:",
-        calculateTotalValue(items),
-        "օր"
-    );
-
-    console.log(
-        "Միջին տևողությունը:",
-        calculateAverageValue(items),
-        "օր"
-    );
-
-    console.log("Վերնագրերի նոր զանգվածը:", tourTitles);
-
-    console.log(
-        "Մեկ օրից ավելի տևողությամբ տուրերը:",
-        filterToursByDuration(items, 1)
-    );
-
-    // Գտնված ID-ի փորձարկում։
-
-    const foundTour = findTourById(items, 1);
-
-    if (foundTour !== undefined) {
-
-        console.log("Գտնված տուր:", foundTour);
-        console.log("Տուրի անվանումը:", foundTour.title);
-
-    } else {
-
-        console.log("Տուրը չի գտնվել։");
-
-    }
-
-    // Չգտնված ID-ի փորձարկում։
-
-    const missingTour = findTourById(items, 100);
-
-    if (missingTour !== undefined) {
-
-        console.log("Գտնված տուր:", missingTour.title);
-
-    } else {
-
-        console.log("ID 100-ով տուր չի գտնվել։");
-
-    }
-
-    // Դատարկ զանգվածի փորձարկում։
-
-    console.log(
-        "Դատարկ զանգվածի գումարը:",
-        calculateTotalValue([])
-    );
-
-    console.log(
-        "Դատարկ զանգվածի միջինը:",
-        calculateAverageValue([])
-    );
-
-    // JSON.stringify() — զանգվածը դարձնում ենք JSON տող։
-
-    const jsonText = JSON.stringify(items);
-
-    console.log("JSON տողը:", jsonText);
-    console.log("JSON տողի տիպը:", typeof jsonText);
-
-    // JSON.parse() — JSON տողից վերականգնում ենք զանգվածը։
-
-    const restoredItems = JSON.parse(jsonText);
-
-    console.log("Վերականգնված զանգվածը:", restoredItems);
-    console.log("Վերականգնված զանգվածի տիպը:", typeof restoredItems);
-
-    // Համեմատում ենք սկզբնական և վերականգնված տվյալները։
-
-    const isEqual = items.every((item, index) => {
-
-        return item.id === restoredItems[index].id &&
-            item.title === restoredItems[index].title &&
-            item.value === restoredItems[index].value &&
-            item.category === restoredItems[index].category &&
-            item.isNew === restoredItems[index].isNew;
+        categorySelect.append(option);
 
     });
 
-    console.log("Տվյալները համընկնո՞ւմ են:", isEqual);
-
-    console.log("===================================");
+    // Պահպանում ենք նախկին ընտրությունը, եթե այն դեռ գոյություն ունի։
+    if (categories.includes(previousCategory)) {
+        categorySelect.value = previousCategory;
+    }
 
 }
 
 
-// Լաբորատոր 11-ի փորձարկումը։
+// Ստեղծում ենք ամրագրման ձևի ուղևորությունների ցանկը։
+function populateBookingTours() {
 
-demoLab11();
+    if (!bookingTourSelect) {
+        return;
+    }
+
+    bookingTourSelect.replaceChildren();
+
+    const defaultOption = document.createElement("option");
+
+    defaultOption.value = "";
+    defaultOption.textContent = "Ընտրեք ուղևորությունը";
+
+    bookingTourSelect.append(defaultOption);
+
+    items.forEach(item => {
+
+        const option = document.createElement("option");
+
+        option.value = String(item.id);
+        option.textContent = item.title;
+
+        bookingTourSelect.append(option);
+
+    });
+
+}
+
+
+// Միաժամանակ կիրառում ենք որոնումն ու ուղղության զտումը։
+function selectItems(tourItems, query, category) {
+
+    const term = query.trim().toLowerCase();
+
+    return tourItems.filter(item =>
+
+        item.title.toLowerCase().includes(term) &&
+        (!category || item.category === category)
+
+    );
+
+}
+
+
+// Թարմացնում ենք քարտերը՝ երկու պայմաններն էլ հաշվի առնելով։
+function applyFilters() {
+
+    const filteredItems = selectItems(
+        items,
+        currentQuery,
+        currentCategory
+    );
+
+    renderCards(filteredItems);
+
+}
+
+
+// input իրադարձությամբ թարմացնում ենք որոնումը։
+if (searchInput) {
+
+    searchInput.addEventListener("input", event => {
+
+        currentQuery = event.target.value;
+
+        applyFilters();
+
+    });
+
+}
+
+
+// change իրադարձությամբ թարմացնում ենք ուղղության զտումը։
+if (categorySelect) {
+
+    categorySelect.addEventListener("change", event => {
+
+        currentCategory = event.target.value;
+
+        applyFilters();
+
+    });
+
+}
 
 
 // =====================================================
-// DOM ԵՎ ՔԱՐՏԵՐԻ ՍՏԵՂԾՈՒՄ
+// ՔԱՐՏԵՐԻ ՍՏԵՂԾՈՒՄ
 // =====================================================
-
-
-// 1. DOM տարրերի որոնում querySelector և querySelectorAll մեթոդներով։
-
-const pageHeading = document.querySelector("#routes h2");
-const cardsParent = document.querySelector(".tour-cards");
-const navLinks = document.querySelectorAll(".nav-links a");
-
-
-// 2. renderCards() ֆունկցիան ստեղծում է քարտերը DOM մեթոդներով։
 
 function renderCards(tourItems) {
 
     if (!cardsParent) {
-
         return;
-
     }
 
-    // Մաքրում ենք նախկին քարտերը։
-
     cardsParent.replaceChildren();
-
-    // Ստուգում ենք դատարկ զանգվածը։
 
     if (tourItems.length === 0) {
 
         const emptyMessage = document.createElement("p");
 
-        emptyMessage.classList.add("empty-message");
-        emptyMessage.textContent = "Այս պահին ուղևորություններ չկան։";
+        emptyMessage.className = "empty-message";
+        emptyMessage.textContent = "Այս պահին համապատասխան ուղևորություններ չկան։";
 
         cardsParent.append(emptyMessage);
 
         return;
-
     }
 
-    tourItems.forEach((item) => {
-
-        // Քարտի հիմնական տարրը։
+    tourItems.forEach(item => {
 
         const card = document.createElement("article");
 
         card.classList.add("tour-card");
-        card.dataset.id = item.id;
+        card.dataset.id = String(item.id);
 
-        // Նոր տուրի նշումը։
-
-        if (item.isNew) {
+        if (item.isNew || item.badge) {
 
             const badge = document.createElement("span");
 
-            badge.classList.add("tour-badge");
-            badge.textContent = item.badge || "Նոր տուր";
-
-            card.append(badge);
-
-        } else if (item.badge) {
-
-            const badge = document.createElement("span");
-
-            badge.classList.add("tour-badge");
-            badge.textContent = item.badge;
+            badge.className = "tour-badge";
+            badge.textContent = item.badge || "Նոր ուղևորություն";
 
             card.append(badge);
 
         }
-
-        // Նկարը։
 
         const image = document.createElement("img");
 
@@ -536,54 +316,62 @@ function renderCards(tourItems) {
 
         card.append(image);
 
-        // Վերնագիրը։
-
         const heading = document.createElement("h3");
 
         heading.textContent = item.title;
 
         card.append(heading);
 
-        // Նկարագրությունը։
-
         const description = document.createElement("p");
 
-        description.classList.add("tour-description");
+        description.className = "tour-description";
         description.textContent = item.description;
 
         card.append(description);
 
-        // Տվյալների տողը։
-
         const meta = document.createElement("div");
 
-        meta.classList.add("tour-meta");
+        meta.className = "tour-meta";
 
         const price = document.createElement("span");
 
-        price.classList.add("tour-price");
+        price.className = "tour-price";
         price.textContent = item.price;
 
         const duration = document.createElement("span");
 
-        duration.classList.add("tour-duration");
+        duration.className = "tour-duration";
         duration.textContent = item.duration;
 
         meta.append(price, duration);
 
         card.append(meta);
 
-        // Գործողության հղումը։
+        const category = document.createElement("p");
 
-        const action = document.createElement("a");
+        category.className = "tour-category";
+        category.textContent = "Ուղղություն՝ " + item.category;
 
-        action.classList.add("tour-link");
-        action.href = "#booking";
-        action.textContent = "Ամրագրել";
+        card.append(category);
 
-        card.append(action);
+        // Նախորդ մանրամասն ամրագրման հղումը շարունակում է գործել։
+        const detailsLink = document.createElement("a");
 
-        // Քարտը ավելացնում ենք էջում։
+        detailsLink.className = "tour-link";
+        detailsLink.href = "#booking";
+        detailsLink.textContent = "Ամրագրել";
+
+        card.append(detailsLink);
+
+        // Լաբորատոր 13․ քարտի ընտրության առանձին կոճակ։
+        const selectButton = document.createElement("button");
+
+        selectButton.type = "button";
+        selectButton.dataset.action = "select";
+        selectButton.dataset.id = String(item.id);
+        selectButton.textContent = "Ընտրել ուղևորությունը";
+
+        card.append(selectButton);
 
         cardsParent.append(card);
 
@@ -592,155 +380,723 @@ function renderCards(tourItems) {
 }
 
 
-// 3. Ընտրված քարտի ընդգծում classList մեթոդներով։
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 13․ ՄԵԿ ԸՆԴՀԱՆՈՒՐ CLICK ՄՇԱԿԻՉ
+// =====================================================
 
 if (cardsParent) {
 
-    cardsParent.addEventListener("click", (event) => {
+    cardsParent.addEventListener("click", event => {
 
-        // Եթե սեղմել ենք ամրագրման հղումը,
-        // քարտի ընտրված վիճակը չենք փոխում։
+        // Ստուգում ենք՝ սեղմված տարրը կոճա՞կ է։
+        const button = event.target.closest(
+            'button[data-action="select"]'
+        );
 
-        if (event.target.closest(".tour-link")) {
-
+        // Ստուգում ենք՝ կոճակը պատկանո՞ւմ է քարտերի ընդհանուր ծնողին։
+        if (!button || !cardsParent.contains(button)) {
             return;
-
         }
 
-        const clickedCard = event.target.closest(".tour-card");
+        const selectedId = Number(button.dataset.id);
 
-        if (!clickedCard) {
+        // Գտնում ենք համապատասխան ուղևորության օբյեկտը։
+        const selectedItem = items.find(item => item.id === selectedId);
 
+        if (!selectedItem) {
             return;
-
         }
 
-        const isSelected = clickedCard.classList.toggle("is-selected");
-
-        // Մյուս քարտերից հեռացնում ենք ընտրված վիճակը։
-
-        if (isSelected) {
-
-            cardsParent.querySelectorAll(".tour-card").forEach((card) => {
-
-                if (card !== clickedCard) {
-
-                    card.classList.remove("is-selected");
-
-                }
-
-            });
-
-            clickedCard.classList.add("is-selected");
-
+        // Ցուցադրում ենք ընտրված ուղևորության վերնագիրը։
+        if (selectedTourMessage) {
+            selectedTourMessage.textContent =
+                "Ընտրված ուղևորություն՝ " + selectedItem.title;
         }
+
+        // Ընտրված ուղևորությունը փոխանցում ենք ամրագրման ձևին։
+        if (bookingTourSelect) {
+            bookingTourSelect.value = String(selectedItem.id);
+        }
+
+        // Ընդգծում ենք ընտրված քարտը։
+        cardsParent.querySelectorAll(".tour-card").forEach(card => {
+
+            card.classList.toggle(
+                "is-selected",
+                card.dataset.id === String(selectedItem.id)
+            );
+
+        });
 
     });
 
 }
 
 
-// 4. demoDom() ֆունկցիան ցուցադրում է DOM մեթոդների աշխատանքը։
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 13․ EVENT BUBBLING ՓՈՐՁ
+// =====================================================
 
-function demoDom() {
+// Ժամանակավորապես դիտարկում ենք target և currentTarget արժեքները։
+const routesSection = document.querySelector("#routes");
 
-    if (!cardsParent) {
+function bubblingTest(event) {
+
+    console.log("target:", event.target);
+    console.log("currentTarget:", event.currentTarget);
+
+}
+
+// Փորձնական մշակիչը ավելացնում և անմիջապես հեռացնում ենք,
+// որպեսզի այն չմնա էջի մշտական տրամաբանության մեջ։
+if (routesSection) {
+
+    routesSection.addEventListener("click", bubblingTest);
+
+    console.log("Bubbling փորձի համար սեղմեք տարրը և դիտեք Console-ը։");
+
+    routesSection.removeEventListener("click", bubblingTest);
+
+}
+
+
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 13․ ՁԵՎԻ ՎԱՎԵՐԱՑՈՒՄ
+// =====================================================
+
+const bookingForm = document.querySelector("#booking-form");
+
+if (bookingForm) {
+
+    const nameInput = document.querySelector("#first-name");
+    const emailInput = document.querySelector("#email");
+    const tourInput = document.querySelector("#booking-tour");
+
+    const nameError = document.querySelector("#first-name-error");
+    const emailError = document.querySelector("#email-error");
+    const tourError = document.querySelector("#booking-tour-error");
+
+    const bookingSuccess = document.querySelector("#booking-success");
+
+    function clearFieldError(input, errorElement) {
+
+        input.removeAttribute("aria-invalid");
+        errorElement.textContent = "";
+
+    }
+
+    function showFieldError(input, errorElement, message) {
+
+        input.setAttribute("aria-invalid", "true");
+        errorElement.textContent = message;
+
+    }
+
+    // Մուտքի փոփոխության ժամանակ հեռացնում ենք տվյալ դաշտի սխալը։
+    nameInput.addEventListener("input", () => {
+        clearFieldError(nameInput, nameError);
+    });
+
+    emailInput.addEventListener("input", () => {
+        clearFieldError(emailInput, emailError);
+    });
+
+    tourInput.addEventListener("change", () => {
+        clearFieldError(tourInput, tourError);
+    });
+
+    bookingForm.addEventListener("reset", () => {
+
+        clearFieldError(nameInput, nameError);
+        clearFieldError(emailInput, emailError);
+        clearFieldError(tourInput, tourError);
+
+        bookingSuccess.textContent = "";
+
+    });
+
+    bookingForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        bookingSuccess.textContent = "";
+
+        clearFieldError(nameInput, nameError);
+        clearFieldError(emailInput, emailError);
+        clearFieldError(tourInput, tourError);
+
+        let firstInvalidField = null;
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const selectedTour = tourInput.value;
+
+        if (name.length < 2) {
+
+            showFieldError(
+                nameInput,
+                nameError,
+                "Անունը պետք է պարունակի առնվազն 2 նիշ։"
+            );
+
+            firstInvalidField ??= nameInput;
+
+        }
+
+        if (!emailInput.validity.valid || email === "") {
+
+            showFieldError(
+                emailInput,
+                emailError,
+                "Մուտքագրեք վավեր էլեկտրոնային հասցե։"
+            );
+
+            firstInvalidField ??= emailInput;
+
+        }
+
+        if (!selectedTour) {
+
+            showFieldError(
+                tourInput,
+                tourError,
+                "Խնդրում ենք ընտրել ուղևորությունը։"
+            );
+
+            firstInvalidField ??= tourInput;
+
+        }
+
+        // Առաջին սխալ դաշտը ստանում է focus։
+        if (firstInvalidField) {
+
+            firstInvalidField.focus();
+
+            return;
+
+        }
+
+        // Ուսումնական հաստատում․ իրական ուղարկում չի կատարվում։
+        const selectedItem = items.find(
+            item => String(item.id) === selectedTour
+        );
+
+        bookingSuccess.textContent =
+            `Շնորհակալություն, ${name} Ձեր հարցումը՝ "${selectedItem.title}" ուղևորության համար, ընդունված է։`;
+
+    });
+
+}
+
+
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 14․ LOCALSTORAGE ԵՎ SESSIONSTORAGE
+// =====================================================
+
+const TASKS_STORAGE_KEY = "web-lab-N3-tasks";
+const TASK_FILTER_KEY = "web-lab-N3-task-filter";
+
+let tasks = [];
+
+let currentTaskFilter = "all";
+
+const taskForm = document.querySelector("#task-form");
+const taskInput = document.querySelector("#task-input");
+const taskList = document.querySelector("#task-list");
+const taskFilter = document.querySelector("#task-filter");
+const taskMessage = document.querySelector("#task-message");
+
+
+// Ստուգում ենք պահված առաջադրանքների կառուցվածքը։
+function isValidTaskArray(data) {
+
+    return Array.isArray(data) && data.every(task =>
+
+        task &&
+        (typeof task.id === "string" || typeof task.id === "number") &&
+        typeof task.text === "string" &&
+        typeof task.completed === "boolean"
+
+    );
+
+}
+
+
+// Էջը բացելիս վերականգնում ենք առաջադրանքները։
+function loadTasks() {
+
+    try {
+
+        const savedTasks = localStorage.getItem(TASKS_STORAGE_KEY);
+
+        if (savedTasks === null) {
+
+            tasks = [];
+
+            if (taskMessage) {
+                taskMessage.textContent = "Պահպանված առաջադրանքներ չկան։";
+            }
+
+            return;
+
+        }
+
+        const parsedTasks = JSON.parse(savedTasks);
+
+        if (!isValidTaskArray(parsedTasks)) {
+            throw new Error("Առաջադրանքների տվյալների կառուցվածքը սխալ է։");
+        }
+
+        tasks = parsedTasks;
+
+    } catch (error) {
+
+        console.error("Առաջադրանքների վերականգնման սխալ:", error);
+
+        tasks = [];
+
+        if (taskMessage) {
+            taskMessage.textContent =
+                "Պահված տվյալները վնասված են։ Սկսում ենք դատարկ ցուցակից։";
+        }
+
+    }
+
+}
+
+
+// Պահպանում ենք միայն առաջադրանքների զանգվածը։
+function saveTasks() {
+
+    try {
+
+        localStorage.setItem(
+            TASKS_STORAGE_KEY,
+            JSON.stringify(tasks)
+        );
+
+    } catch (error) {
+
+        console.error("Պահպանման սխալ:", error);
+
+        if (taskMessage) {
+            taskMessage.textContent = "Չհաջողվեց պահպանել առաջադրանքները։";
+        }
+
+    }
+
+}
+
+
+// Վերականգնում ենք ցուցակի ընտրված ֆիլտրը։
+function loadTaskFilter() {
+
+    try {
+
+        const savedFilter = sessionStorage.getItem(TASK_FILTER_KEY);
+
+        if (savedFilter === "all" || savedFilter === "completed") {
+            currentTaskFilter = savedFilter;
+        }
+
+    } catch (error) {
+
+        console.error("Ֆիլտրի վերականգնման սխալ:", error);
+
+        currentTaskFilter = "all";
+
+    }
+
+}
+
+
+// Պահպանում ենք միայն ցուցադրման ֆիլտրը sessionStorage-ում։
+function saveTaskFilter() {
+
+    try {
+
+        sessionStorage.setItem(
+            TASK_FILTER_KEY,
+            currentTaskFilter
+        );
+
+    } catch (error) {
+
+        console.error("Ֆիլտրի պահպանման սխալ:", error);
+
+    }
+
+}
+
+
+// Ցուցադրում ենք առաջադրանքները։
+function renderTasks() {
+
+    if (!taskList) {
+        return;
+    }
+
+    taskList.replaceChildren();
+
+    const visibleTasks = currentTaskFilter === "completed"
+        ? tasks.filter(task => task.completed)
+        : tasks;
+
+    if (visibleTasks.length === 0) {
+
+        const emptyItem = document.createElement("li");
+
+        emptyItem.textContent = currentTaskFilter === "completed"
+            ? "Ավարտված առաջադրանքներ չկան։"
+            : "Առաջադրանքների ցուցակը դատարկ է։";
+
+        taskList.append(emptyItem);
 
         return;
 
     }
 
-    // Ստեղծում ենք փորձնական քարտ։
+    visibleTasks.forEach(task => {
 
-    const testCard = document.createElement("article");
+        const listItem = document.createElement("li");
 
-    testCard.classList.add("tour-card", "dom-test-card");
-    testCard.dataset.id = "dom-test";
+        listItem.className = "task-item";
 
-    const testHeading = document.createElement("h3");
+        if (task.completed) {
+            listItem.classList.add("task-completed");
+        }
 
-    testHeading.textContent = "Փորձնական DOM քարտ";
+        const checkbox = document.createElement("input");
 
-    const testText = document.createElement("p");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.dataset.action = "toggle";
+        checkbox.dataset.id = String(task.id);
 
-    testText.textContent =
-        "Այս քարտը ստեղծվել է միայն DOM մեթոդները ցուցադրելու համար։";
+        checkbox.setAttribute(
+            "aria-label",
+            "Փոխել առաջադրանքի ավարտված վիճակը"
+        );
 
-    testCard.append(testHeading, testText);
+        const taskText = document.createElement("span");
 
-    // append() — ավելացնում ենք փորձնական քարտը։
+        taskText.textContent = task.text;
 
-    cardsParent.append(testCard);
+        const deleteButton = document.createElement("button");
 
-    // cloneNode(true) — ստեղծում ենք քարտի ամբողջական պատճենը։
+        deleteButton.type = "button";
+        deleteButton.textContent = "Հեռացնել";
+        deleteButton.dataset.action = "delete";
+        deleteButton.dataset.id = String(task.id);
 
-    const clonedCard = testCard.cloneNode(true);
+        listItem.append(checkbox, taskText, deleteButton);
 
-    // replaceWith() — սկզբնական քարտը փոխարինում ենք պատճենով։
+        taskList.append(listItem);
 
-    testCard.replaceWith(clonedCard);
-
-    // remove() — հեռացնում ենք փորձնական պատճենը։
-
-    clonedCard.remove();
-
-    // Վերականգնում ենք հիմնական վեց քարտերը։
-
-    renderCards(items);
+    });
 
 }
 
 
-// 5. Լաբորատոր 12-ի հիմնական փորձարկումները։
+// Ավելացնում ենք նոր առաջադրանք։
+if (taskForm) {
 
-if (pageHeading && cardsParent) {
+    taskForm.addEventListener("submit", event => {
 
-    // Փոխում ենք վերնագիրը և ավելացնում HTML հատկանիշ։
+        event.preventDefault();
+
+        const text = taskInput.value.trim();
+
+        if (text.length === 0) {
+
+            taskMessage.textContent =
+                "Խնդրում ենք մուտքագրել առաջադրանքի անվանումը։";
+
+            taskInput.focus();
+
+            return;
+
+        }
+
+        const newTask = {
+            id: crypto.randomUUID(),
+            text: text,
+            completed: false
+        };
+
+        tasks.push(newTask);
+
+        saveTasks();
+
+        renderTasks();
+
+        taskForm.reset();
+
+        taskMessage.textContent = "Առաջադրանքը հաջողությամբ ավելացվեց։";
+
+        taskInput.focus();
+
+    });
+
+}
+
+
+// Մեկ ընդհանուր մշակիչով կառավարում ենք ավարտումն ու հեռացումը։
+if (taskList) {
+
+    taskList.addEventListener("click", event => {
+
+        const actionElement = event.target.closest("[data-action]");
+
+        if (!actionElement || !taskList.contains(actionElement)) {
+            return;
+        }
+
+        const taskId = actionElement.dataset.id;
+
+        if (actionElement.dataset.action === "delete") {
+
+            tasks = tasks.filter(
+                task => String(task.id) !== taskId
+            );
+
+        }
+
+        if (actionElement.dataset.action === "toggle") {
+
+            const task = tasks.find(
+                item => String(item.id) === taskId
+            );
+
+            if (task) {
+                task.completed = actionElement.checked;
+            }
+
+        }
+
+        saveTasks();
+
+        renderTasks();
+
+    });
+
+}
+
+
+// Ֆիլտրի փոփոխություն։
+if (taskFilter) {
+
+    taskFilter.addEventListener("change", event => {
+
+        currentTaskFilter = event.target.value;
+
+        saveTaskFilter();
+
+        renderTasks();
+
+    });
+
+}
+
+
+// Վերականգնում ենք պահված տվյալները մինչև առաջին ցուցադրումը։
+loadTasks();
+
+loadTaskFilter();
+
+if (taskFilter) {
+    taskFilter.value = currentTaskFilter;
+}
+
+renderTasks();
+
+
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 10․ PROMPT ԵՎ ՀԱՇՎԱՐԿՆԵՐ
+// =====================================================
+
+function demoBasics() {
+
+    const userInput = prompt(
+        "Մուտքագրեք տուրի տևողության շեմը օրերով:"
+    );
+
+    if (userInput === null) {
+        console.log("Օգտվողը չեղարկել է մուտքագրումը։");
+        return;
+    }
+
+    if (userInput.trim() === "") {
+        console.log("Սխալ․ մուտքագրված արժեքը դատարկ է։");
+        return;
+    }
+
+    const threshold = Number(userInput);
+
+    if (!Number.isFinite(threshold) || threshold < 0) {
+        console.log("Մուտքագրեք վավեր ոչ բացասական թիվ։");
+        return;
+    }
+
+    const tourDurations = items.map(item => item.value);
+
+    let sum = 0;
+    let maxDuration = tourDurations[0];
+    let countAboveThreshold = 0;
+
+    for (let i = 0; i < tourDurations.length; i++) {
+
+        const duration = tourDurations[i];
+
+        sum += duration;
+
+        if (duration > maxDuration) {
+            maxDuration = duration;
+        }
+
+        if (duration > threshold) {
+            countAboveThreshold++;
+        }
+
+        console.log("Տուր", i + 1, "—", duration, "օր");
+
+    }
+
+    console.log("Տուրերի ընդհանուր քանակը:", tourDurations.length);
+    console.log("Տևողությունների գումարը:", sum);
+    console.log("Առավելագույն տևողությունը:", maxDuration);
+    console.log("Շեմից մեծ տուրերի քանակը:", countAboveThreshold);
+
+}
+
+
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 11․ MAP, FILTER, FIND ԵՎ JSON
+// =====================================================
+
+function calculateTotalValue(tourItems) {
+
+    let total = 0;
+
+    for (const item of tourItems) {
+        total += item.value;
+    }
+
+    return total;
+
+}
+
+
+const calculateAverageValue = tourItems => {
+
+    if (tourItems.length === 0) {
+        return 0;
+    }
+
+    return calculateTotalValue(tourItems) / tourItems.length;
+
+};
+
+
+const filterToursByDuration = (tourItems, threshold) => {
+
+    return tourItems.filter(item => item.value > threshold);
+
+};
+
+
+const findTourById = (tourItems, id) => {
+
+    return tourItems.find(item => item.id === id);
+
+};
+
+
+// Փորձարկումները կատարվում են միայն JSON տվյալները բեռնելուց հետո։
+function runLab11Tests() {
+
+    console.log("========== ԼԱԲՈՐԱՏՈՐ 11 ==========");
+
+    console.log("Տուրերի քանակը:", items.length);
+
+    console.log(
+        "Տևողությունների գումարը:",
+        calculateTotalValue(items)
+    );
+
+    console.log(
+        "Միջին տևողությունը:",
+        calculateAverageValue(items)
+    );
+
+    console.log(
+        "Մեկ օրից ավելի տևողությամբ տուրերը:",
+        filterToursByDuration(items, 1)
+    );
+
+    console.log(
+        "ID 1-ով ուղևորությունը:",
+        findTourById(items, 1)
+    );
+
+    console.log(
+        "Բացակայող ID:",
+        findTourById(items, 100)
+    );
+
+    const jsonText = JSON.stringify(items);
+
+    const restoredItems = JSON.parse(jsonText);
+
+    console.log("JSON վերականգնում:", restoredItems);
+
+    console.log("==================================");
+
+}
+
+
+// =====================================================
+// ԼԱԲՈՐԱՏՈՐ 12․ DOM ՓՈՐՁԱՐԿՈՒՄՆԵՐ
+// =====================================================
+
+const pageHeading = document.querySelector("#routes h2");
+const navLinks = document.querySelectorAll(".nav-links a");
+
+if (pageHeading) {
 
     pageHeading.textContent =
         "Բացահայտեք Հայաստանի զբոսաշրջային երթուղիները";
 
     pageHeading.setAttribute("data-dom-lab", "12");
 
-    // querySelectorAll()-ով գտնված նավիգացիոն հղումներին
-    // ավելացնում ենք տվյալային հատկանիշ։
+}
 
-    navLinks.forEach((link, index) => {
+navLinks.forEach((link, index) => {
 
-        link.setAttribute("data-nav-index", String(index + 1));
+    link.setAttribute("data-nav-index", String(index + 1));
 
-    });
+});
 
-    // Առաջին ցուցադրում։
+function demoDom() {
 
-    renderCards(items);
+    if (!cardsParent) {
+        return;
+    }
 
-    // Կրկնակի render-ի փորձարկում։
+    const testCard = document.createElement("article");
 
-    renderCards(items);
+    testCard.className = "tour-card dom-test-card";
+    testCard.textContent = "Փորձնական DOM քարտ";
 
-    console.log(
-        "Քարտերի քանակը կրկնակի render-ից հետո:",
-        cardsParent.querySelectorAll(".tour-card").length
-    );
+    cardsParent.append(testCard);
 
-    // Դատարկ զանգվածի փորձարկում։
+    const clonedCard = testCard.cloneNode(true);
 
-    renderCards([]);
+    testCard.replaceWith(clonedCard);
 
-    console.log(
-        "Դատարկ զանգվածի հաղորդագրությունը:",
-        cardsParent.textContent.trim()
-    );
+    clonedCard.remove();
 
-    // DOM մեթոդների փորձարկում և հիմնական քարտերի վերականգնում։
-
-    demoDom();
-
-    console.log(
-        "Վերջնական քարտերի քանակը:",
-        cardsParent.querySelectorAll(".tour-card").length
-    );
+    applyFilters();
 
 }
 
@@ -749,8 +1105,6 @@ if (pageHeading && cardsParent) {
 // PROMPT-Ի ԿԱՆՉԸ ԿՈՃԱԿԻ ՄԻՋՈՑՈՎ
 // =====================================================
 
-// Prompt-ը կաշխատի միայն կոճակը սեղմելուց հետո։
-
 const basicsButton = document.querySelector("#run-basics-demo");
 
 if (basicsButton) {
@@ -758,3 +1112,11 @@ if (basicsButton) {
     basicsButton.addEventListener("click", demoBasics);
 
 }
+
+
+// =====================================================
+// ՍԿՍՆԱԿԱՆ JSON ԲԵՌՆՈՒՄ
+// =====================================================
+
+// Էջի բացման ժամանակ բեռնում ենք ուղևորությունները։
+loadItems();
